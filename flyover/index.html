@@ -6,6 +6,10 @@
 <meta name="description" content="Fly along a fell race route in 3D. Borrowdale and Wasdale are built in, or open any GPX.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flyover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
@@ -13,6 +17,7 @@
 :root{--ink:#16211c;--soft:#54635b;--line:#d9e0dc;--paper:#fff;--route:#ff2e88;--routeink:#c4125f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+body{height:100dvh}
 body{display:flex;flex-direction:column;background:#9fb7c4;color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 button{min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer}
@@ -22,12 +27,20 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 #stage{position:relative;flex:1;overflow:hidden}
 #map{position:absolute;inset:0}
 #map gmp-map-3d{width:100%;height:100%;display:block}
-#top{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none}
-#top>*{pointer-events:auto}
+#top{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto;transition:opacity .4s}
 #card{background:var(--paper);border-radius:10px;padding:10px 14px;flex:0 1 auto;max-width:400px}
 #card h1{font:600 20px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:0}
 #card p{margin:3px 0 0;font-size:15px;color:var(--soft)}
-#src{flex:none;white-space:nowrap}
+#tr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#src,#fplay{white-space:nowrap}
+#full{display:flex;align-items:center;gap:8px;padding:0 12px}
+#full svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#full .out,#full span,#fplay{display:none}
+/* full screen: only the map, checkpoint names, and two buttons that fade while flying */
+.full #panel,.full #src,.full #full .in{display:none}
+.full #full .out,.full #fplay{display:block}.full #full span{display:inline}
+.full.quiet #tr,.full.plain #card{opacity:0;pointer-events:none}
 #msg{position:absolute;z-index:4;left:10px;right:10px;bottom:34px;margin:auto;max-width:460px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:15px}
 #msg[hidden]{display:none}
 
@@ -72,7 +85,11 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
   <div id="map" aria-label="3D map of the route"></div>
   <div id="top">
     <div id="card" aria-live="polite"><h1 id="ttl">Fell flyover</h1><p id="sub">Loading the map</p></div>
-    <button id="src">Use Google 3D</button>
+    <div id="tr">
+      <button id="src">Use Google 3D</button>
+      <button id="fplay">Fly</button>
+      <button id="full" aria-label="Full screen"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit</span></button>
+    </div>
   </div>
   <div id="msg" role="status" hidden></div>
 </main>
@@ -251,7 +268,7 @@ class Route {
     this.box = { R, cx, cy };
   }
   overview(aspect){                                   /* stand further back in a tall, narrow window */
-    const { R, cx, cy } = this.box, k = R * Math.max(1.02, 1.12 / aspect);
+    const { R, cx, cy } = this.box, k = R * Math.max(aspect > 1.3 ? 1.22 : 1.02, 1.12 / aspect);
     return { fx: cx, fy: cy - k * 1.1, fz: this.zmax + k * 1.15, tx: cx, ty: cy + R * .07, tz: this.zmin };
   }
   at(a, s){ const q = clamp(s / this.step, 0, this.n - 1.000001), i = Math.floor(q); return lerp(a[i], a[i + 1], q - i); }
@@ -304,6 +321,8 @@ const BLOCKED = 'The map is being blocked here, which happens when this page is 
 /* ---------- map source 1: free satellite over open terrain (MapLibre) ---------- */
 async function freeMap(box){
   if (!window.maplibregl) throw Error(BLOCKED);
+  const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) throw Error('This browser has 3D graphics turned off, so the map can\'t draw. Try Safari or Chrome.');
+  probe.getExtension('WEBGL_lose_context')?.loseContext();
   const map = new maplibregl.Map({
     container: box, maxPitch: 85, attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
     center: [-3.2, 54.47], zoom: 11, centerClampedToGround: false,
@@ -415,6 +434,7 @@ async function googleMap(box, key){
 /* ---------- flight ---------- */
 const routes = BUILTIN.map(b => new Route(b.name, unpack(b.track), b.points));
 const SPEEDS = [.5, 1, 2, 4], CRUISE = 120;             /* metres of route per second at 1x */
+let full = false, viaApi = false, idle = 0;
 let eng = null, R = routes[0], s = 0, playing = false, view = 'Close', speed = 1, over = true, cur = null, blend = null, need = true, last = 0, slow = 0, wake = null;
 
 const target = () => over ? R.overview($('stage').clientWidth / ($('stage').clientHeight || 1)) : R.camera(view, s);
@@ -443,11 +463,29 @@ function play(){
   if (!eng) return;
   if (s >= R.len - 1) s = 0;
   if (over){ over = false; cut(2200); }
-  playing = true; $('play').textContent = 'Pause';
+  playing = true; label(); stir();
   document.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
   navigator.wakeLock?.request('screen').then(w => playing ? wake = w : w.release()).catch(() => {});
 }
-function pause(){ playing = false; $('play').textContent = s >= R.len - 1 ? 'Fly again' : 'Fly'; wake?.release().catch(() => {}); wake = null; need = true; }
+function pause(){ playing = false; label(); stir(); wake?.release().catch(() => {}); wake = null; need = true; }
+function label(){ const t = playing ? 'Pause' : s >= R.len - 1 ? 'Fly again' : 'Fly'; $('play').textContent = t; $('fplay').textContent = t; }
+
+/* ---------- full screen ---------- */
+function stir(){   /* show the buttons, then fade them again if a flight is running */
+  document.body.classList.remove('quiet'); clearTimeout(idle);
+  if (full && playing) idle = setTimeout(() => document.body.classList.add('quiet'), 2500);
+}
+function setFull(on){
+  if (on === full) return; full = on;
+  document.body.classList.toggle('full', on); $('full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+  const d = document, e = d.documentElement, ask = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (on){
+    const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    if (ask) try { Promise.resolve(ask.call(e)).then(() => viaApi = true).catch(() => {}); } catch {}
+    else if (!alone && !store.get('tip')){ store.set('tip', '1'); say("To lose Safari's bars as well, tap Share, then Add to Home Screen, and open it from there.", 9000); }
+  } else if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  if (over) need = true; stir(); hud();
+}
 function seek(v){ const was = s; s = clamp(v, 0, R.len); if (over){ over = false; cut(1600); } else if (Math.abs(s - was) > 400) cut(700); need = true; }
 
 /* ---------- read-outs ---------- */
@@ -458,6 +496,7 @@ function hud(){
   const near = !over && R.points.filter(p => s > p.s - 260 && s < p.s + 420).pop(), next = R.points.find(p => p.s > s + 20);
   const a = over ? R.name : near ? near.name : next ? 'Next: ' + next.name : R.name;
   const b = over ? `${(R.len / 1000).toFixed(1)} km, ${Math.round(R.climb[R.n - 1]).toLocaleString('en-GB')} m of climb` : near ? near.note : next ? `${((next.s - s) / 1000).toFixed(1)} km to go` : '';
+  document.body.classList.toggle('plain', full && playing && !near);
   if ($('ttl').textContent !== a) $('ttl').textContent = a;
   if ($('sub').textContent !== b) $('sub').textContent = b;
   drawProfile();
@@ -485,9 +524,12 @@ function seg(id, list, on, pick){
 const drawViews = () => seg('views', Object.keys(VIEWS), Object.keys(VIEWS).indexOf(view), i => { view = Object.keys(VIEWS)[i]; over = false; cut(1200); drawViews(); });
 const short = n => n.length > 14 ? n.slice(0, 13) + '…' : n;
 const drawRoutes = () => seg('routes', routes.map(r => short(r.name)), routes.indexOf(R), i => useRoute(routes[i]));
-function useRoute(r){ R = r; s = 0; over = true; blend = null; cur = null; if (playing) pause(); $('play').textContent = 'Fly'; need = true; eng?.setRoute(R); drawRoutes(); hud(); }
+function useRoute(r){ R = r; s = 0; over = true; blend = null; cur = null; if (playing) pause(); label(); need = true; eng?.setRoute(R); drawRoutes(); hud(); }
 
-$('play').onclick = () => playing ? pause() : play();
+$('play').onclick = $('fplay').onclick = () => playing ? pause() : play();
+$('full').onclick = () => setFull(!full);
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && full && viaApi){ viaApi = false; setFull(false); } });
+for (const n of ['pointerdown', 'pointermove', 'keydown', 'focusin']) document.addEventListener(n, stir, { passive: true });
 $('speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $('speed').textContent = (speed === .5 ? '½' : speed) + 'x'; };
 $('open').onclick = () => $('file').click();
 async function openFile(f){
@@ -503,6 +545,7 @@ cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); scrub(e); };
 cv.onpointermove = e => { if (cv.hasPointerCapture(e.pointerId)) scrub(e); };
 cv.onkeydown = e => { const k = { ArrowLeft: -250, ArrowRight: 250, PageDown: -2000, PageUp: 2000, Home: -1e9, End: 1e9 }[e.key]; if (k){ e.preventDefault(); seek(s + k); } };
 $('map').addEventListener('pointerdown', () => { if (playing) pause(); blend = null; }, true);   /* touch the map to look around */
+addEventListener('keydown', e => { if ($('dlg').open) return; if (e.key === 'Escape' && full) setFull(false); if (e.key === 'f' && !e.metaKey && !e.ctrlKey && !e.target.closest('input')) setFull(!full); });
 addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('button,input,dialog')){ e.preventDefault(); $('play').click(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 const sizer = new ResizeObserver(() => { drawProfile(); if (over) need = true; }); sizer.observe(cv); sizer.observe($('stage'));

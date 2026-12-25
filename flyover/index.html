@@ -41,7 +41,7 @@ h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600
 #card p{margin:4px 0 0;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 #card p[hidden]{display:none}
 #card #cp{font-weight:600;font-variant-numeric:tabular-nums}
-#tr{flex:none;display:flex;gap:8px;pointer-events:auto}
+#tr{flex:none;display:flex;flex-direction:column;gap:8px;pointer-events:auto}.full #tr{flex-direction:row}
 #tr button,#dock{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
 #tr button{border-radius:99px;min-width:44px;padding:0 12px;display:flex;align-items:center;gap:8px}
 #tr svg{width:20px;height:20px}
@@ -55,17 +55,17 @@ h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600
 #spl{flex:1;background:none;padding:0;border-radius:8px;text-align:left;min-height:48px;font-weight:400;overflow:hidden}
 #spl .num{font-size:28px;line-height:1.05;font-variant-numeric:tabular-nums;margin-right:7px}
 #spl small{font-size:13px;color:var(--soft);white-space:nowrap}
-#facts{display:block;font-size:14px;line-height:1.3;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
-#facts b{font-weight:600;color:#fff}#facts span+span{margin-left:9px}
+#facts{display:grid;grid-template-columns:1.25fr 1fr 1.3fr 1.2fr;margin-top:8px;font-size:14px;line-height:1.3;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+#facts b{font-weight:600;color:#fff}#facts>:last-child{text-align:right}
 #bar .pill{flex:none;padding:0 11px;border-radius:99px;font-size:14px}
 #speed{width:44px;padding:0!important}
-#prof{display:block;width:100%;height:50px;margin-top:8px;touch-action:none;cursor:pointer;border-radius:6px}
+#prof{display:block;width:100%;height:50px;margin-top:6px;touch-action:none;cursor:pointer;border-radius:6px}
 #msg{position:absolute;z-index:7;left:16px;right:16px;bottom:calc(var(--dock) + 28px);margin:auto;width:fit-content;max-width:460px;background:rgb(13 19 17/.9);border-radius:14px;padding:12px 16px;font-size:15px}
 #msg[hidden]{display:none}
 
 /* full screen: map only, buttons fade while flying */
 .full #dock{opacity:0;pointer-events:none;transform:translateY(20px)}
-.full #lay,.full #full .in{display:none}
+.full #lay,.full #hills,.full #full .in{display:none}
 .full #full .out{display:block}.full #full span{display:inline}.full #tr #fplay{display:flex}
 .full.quiet #tr,.full.plain #card{opacity:0;pointer-events:none}
 .full.plain #stage::before{opacity:0}
@@ -110,20 +110,19 @@ dialog input{width:100%;min-height:48px;border:1px solid var(--line);background:
 .seg button{flex:1 1 auto;background:none;border-radius:11px;padding:4px 8px;font-size:15px;line-height:1.2;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
 .seg button[aria-pressed=true]{background:#fff;color:#111a17}
 #small{margin:20px 0 0;font-size:13px;color:var(--soft)}
-#sp header{margin-bottom:14px}
-#sp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
-#sp th{font-size:13px;font-weight:500;color:var(--soft);text-align:right;padding:6px 0}#sp th:first-child{text-align:left}
-#sp td{border-top:1px solid var(--line);padding:0;text-align:right;font:600 19px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
-#sp td:first-child{text-align:left;white-space:normal}#sp td+td{padding-left:14px}
-#sp td button{background:none;border-radius:0;padding:8px 0;width:100%;text-align:left;font:600 16px/1.2 Barlow,sans-serif}
-#sp td small{display:block;font:400 13px/1.35 Barlow,sans-serif;color:var(--soft)}
+#sp header,#cl header{margin-bottom:14px}
+#sp table,#cl table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
+#sp th,#cl th{font-size:13px;font-weight:500;color:var(--soft);text-align:right;padding:6px 0}#sp th:first-child,#cl th:first-child{text-align:left}
+#sp td,#cl td{border-top:1px solid var(--line);padding:0;text-align:right;font:600 19px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
+#sp td:first-child,#cl td:first-child{text-align:left;white-space:normal}#sp td+td{padding-left:14px}#cl td+td,#cl th+th{padding-left:10px}
+#sp td button,#cl td button{background:none;border-radius:0;padding:8px 0;width:100%;text-align:left;font:600 16px/1.2 Barlow,sans-serif}
+#sp td small,#cl td small{display:block;font:400 13px/1.35 Barlow,sans-serif;color:var(--soft)}
 #mine{display:flex;gap:8px;align-items:end;margin:12px 0}#mine[hidden]{display:none}#mine label{flex:1;font-size:13px;color:var(--soft)}
-#mine input{margin:2px 0 0;font-size:18px;color:#fff}#about{font-size:14px;color:var(--soft);margin:14px 0 0}
+#mine input{margin:2px 0 0;font-size:18px;color:#fff}#about,#cabout{font-size:14px;color:var(--soft);margin:14px 0 0}
 
-@media(max-height:520px){#facts .opt{display:none}#dock{right:auto;width:min(384px,46vw);border-radius:20px;padding:9px 12px 7px}#prof{height:36px;margin-top:4px}#card h1{font-size:22px}.maplibregl-ctrl-bottom-right{bottom:var(--sb)}}
-@media(max-width:599px){#facts .opt{display:none}}
-@media(max-width:384px){#spl small,#facts .hi{display:none}}
-@media(max-width:780px) and (max-height:480px) and (orientation:landscape){#spl small,#facts span:nth-child(2){display:none}#clk{font-size:23px!important}}
+@media(max-height:520px){#dock{right:auto;width:min(384px,46vw);border-radius:20px;padding:9px 12px 7px}#facts{margin-top:4px}#prof{height:34px;margin-top:3px}#card h1{font-size:22px}.maplibregl-ctrl-bottom-right{bottom:var(--sb)}}
+@media(max-width:384px){#spl small{display:none}}
+@media(max-width:780px) and (max-height:480px) and (orientation:landscape){#spl small{display:none}#facts{font-size:13px}#clk{font-size:23px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#splash path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -134,19 +133,20 @@ dialog input{width:100%;min-height:48px;border:1px solid var(--line);background:
     <div id="card" aria-live="polite"><h1 id="ttl">Fell flyover</h1><p id="sub"></p><p id="cp" hidden></p></div>
     <div id="tr">
       <button id="fplay">Fly</button>
-      <button id="full" aria-label="Full screen"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit</span></button>
       <button id="lay" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+      <button id="hills" aria-label="Key climbs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19L9 7.5l4 6.8 2.4-3.6L21.5 19z"/></svg></button>
+      <button id="full" aria-label="Full screen"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit</span></button>
     </div>
   </div>
   <div id="msg" role="status" hidden></div>
   <section id="dock" aria-label="Flight controls">
     <div id="bar">
       <button id="play" aria-label="Fly"><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h2v12H8zM14 6h2v12h-2z"/></svg></button>
-      <button id="spl" aria-label="Splits"><span class="num" id="clk">0:00:00</span><small id="tl"></small>
-        <span id="facts"><span><b id="km">0.0</b> km</span><span><b id="el">0</b> m<span class="hi"> high</span></span><span class="opt"><b id="up">0</b> m up</span><span class="opt" id="grw"><b id="gr">0%</b></span></span></button>
+      <button id="spl" aria-label="Splits"><span class="num" id="clk">0:00:00</span><small id="tl"></small></button>
       <button id="view" class="pill" aria-label="Camera"></button>
       <button id="speed" class="pill" aria-label="Speed">1x</button>
     </div>
+    <div id="facts"><span><b id="gr">0%</b> <span id="grw">flat</span></span><span><b id="km">0.0</b> km</span><span><b id="el">0</b> m high</span><span><b id="up">0</b> m up</span></div>
     <canvas id="prof" tabindex="0" role="slider" aria-label="Position along the route" aria-valuemin="0"></canvas>
   </section>
   <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><path id="draw" pathLength="1"/></svg></div>
@@ -156,7 +156,7 @@ dialog input{width:100%;min-height:48px;border:1px solid var(--line);background:
   <header><h2 id="mt">Flyover</h2><button id="mox" class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
   <h3>Route</h3>
   <div class="seg" id="routes" role="group" aria-label="Route"></div>
-  <div class="row" style="margin-top:8px"><button id="open">Open a GPX file</button><button id="spl2">Splits and target</button></div>
+  <div class="row" style="margin-top:8px"><button id="open">Open a GPX file</button><button id="spl2">Splits and target</button><button id="hills2">Key climbs</button></div>
   <input id="file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
   <div id="lookbox"><h3>Look</h3><div class="seg" id="looks" role="group" aria-label="Look"></div></div>
   <h3>Map</h3>
@@ -170,6 +170,12 @@ dialog input{width:100%;min-height:48px;border:1px solid var(--line);background:
   <form id="mine" hidden><label>Hours<input id="mh" inputmode="numeric" autocomplete="off" maxlength="2"></label><label>Minutes<input id="mm" inputmode="numeric" autocomplete="off" maxlength="2"></label><button type="submit">Set</button></form>
   <table><thead><tr><th scope="col">To</th><th scope="col">Section</th><th scope="col">Clock</th></tr></thead><tbody id="rows"></tbody></table>
   <p id="about"></p>
+</dialog>
+
+<dialog id="cl" aria-labelledby="ch">
+  <header><h2 id="ch">Climbs</h2><button id="clx" class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <table><thead><tr><th scope="col">Climb</th><th scope="col">Average</th><th scope="col">Steepest</th><th scope="col">Time</th></tr></thead><tbody id="crows"></tbody></table>
+  <p id="cabout"></p>
 </dialog>
 
 <dialog id="dlg" aria-labelledby="dh">
@@ -195,6 +201,7 @@ dialog input{width:100%;min-height:48px;border:1px solid var(--line);background:
 const BUILTIN = [
   { name: "Borrowdale", track: "ecxkI|teRuDAE?CQ??Y?M??QF?e@\\?GJ?c@fA@UZ?ES?]oB?MaA?OsAAVSA^OAf@[@lBk@C|Aw@EZKAtAG?t@U@dAA@r@E?jAQBRkB?h@e@AXq@Aj@y@?TWAD]AMu@C@q@CBi@AFM?h@m@ApBk@At@c@?FL@Bv@DHZ@JB@dAF@^RAJA?p@]?~@g@@XMA~@gAEbBaA@TQAT]?Lk@Ap@cAEj@iAGl@u@Bf@CBj@]@z@aA@\\Y?Xc@?~@}A@V}@@P\\?Vz@@Jh@@t@dCBV~@APL?NLAR^??b@?c@v@AIX@QpA?o@hCBi@lB@gAjC@}@xB?IZ?K??]L@u@z@?cBxB?k@tA?_@r@?Mv@?QfB?OB?S`@?SX?g@\\ASTAQd@Au@lC?Sv@?DJ?b@t@Ab@^?|@r@Ct@x@?fAdAAd@\\?n@\\@JP?Lc@?r@cAAXg@?Hw@?JoB?De@?FMAt@^?NHATh@?`AnCCHrB?^pB?Pl@?d@fACR]Aj@E?ZdAAp@lA@\\dC@r@DEZd@CNp@AXJ?b@^A^d@?h@h@@\\z@Ah@RAVZA?WALMAd@OIDSC^eBUXgAQTmBUj@XIPVEVFABRAb@RARb@ATv@Ab@PAb@t@AXj@BR~@Bf@n@?t@b@Gt@\\Gd@ZG^TGTFAXx@CZPCTb@Ad@b@Cp@\\CVZE`A^Mp@RGXn@E`ATIpAj@MHBCNWGd@_@ONgAKpATQpB]e@`IcSiGQ{@SSaAOUq@O@g@INgAKMs@GSwAM]gAMIw@ICs@IDg@G`@mAQJUCl@_@Mp@}@Mr@k@K`@QE~@}@Kh@[Ep@w@Co@BA}@EAgAMBa@OBo@K?C{@ASq@ABMAR@Ab@QIZHE`A?Gf@G?ZHARd@FPRDNj@FTv@FEN@`@DBPJ@r@KBhA?BRE@bA_@@l@C@h@TCHf@?ZXA\\ZCb@@CLBAf@QEf@?C`@BCb@QKrBK_@j@qAOtB_BM`@FAbB_BOpBf@SdCiAGfCnAClE|@I`FxAc@`ArBDdBjANl@nCGhBXNzBlACfBdBIxAN?|CcAAdDp@C`@H?fCOCd@b@C|Dn@Ez@tBKvC|MKn@bDE|@~A?hDhDK`BdBQlBhBKnBzAUnCdDSpCvFc@lBbFIrAjJEJfD@NnBC|A|CBhFbHVzF`FAtChCGvAbDGjAl@H`BhGh@VxAHvBtDF|@xCElBhDGhBlACn@bAG^zAKp@`BMPbAERjBGn@VE\\RCl@b@Ef@b@Gh@v@Gz@^Kn@\\GfAt@W|@vAQ^t@CHn@APrA?Pp@AZx@?XhB?t@pB@j@jA@Zn@@F^@d@z@Bl@tABl@fABfAPBnBg@Cr@NBj@G?bBiFK?f@?Dj@@TVBXv@FJ^@JC@d@\\AXl@AR\\Av@v@Kb@zAIp@pAIn@`BQ\\fAKNv@ADhAALz@CNC?NCAAdBCQzCIMhESFfCODxBMd@hAIX|@C\\jBAVtCGJ`CELvBAd@rAA@l@?KfCMMzCWFj@IVRGDv@GJt@GNXETCCZv@C@l@AVlAA^j@@Zr@@ZxBSP|@Kf@h@K\\KIbBj@W`AtBGp@bACb@l@AXIAb@LEPFCZ\\El@TIZ\\?\\j@AR~@@?n@BV~ADDz@BPb@@Ab@@Rt@BH~ANCbAHFrA@^nB?RRAb@nACFj@AElCYDXCSjCSV`@E`@bAD?hABPzBJ[jAH@d@FP\\FZHFTlAJ\\RFFH@DL@Bn@@n@^Qr@`@UT\\Kl@h@Y|Aj@g@LFCLHEZLIPZER`@GPLEFTCDTCC`@CBh@CHZC?TABf@AAN??H?BH@CI??I?@O?Cg@@?U?I[@Ci@DBa@BEUBGUBQMDSa@HQ[F[MJMIBMGD}Ak@^m@i@ZU]Ns@a@Zo@_@FEV@SXDGN@KRFQLHKXHEPDILDEFBQ@FQ?JETFOpA^Eh@NBh@FSTFMNDQADGDBGRBc@x@LE?@EF@CC@GE@CH@IJ@I@BUHDENBCD?G@@GTBILBKVDMVBILBGPBETBEH@CH@ITBKNBIHBGF@GJ@CD?CD@OT@CB@AB?AD?EL@GJ@IP@GL@CJ?CP@ANBCP@AP@AP@EL@GTBIZBCH@Qd@FWXFM^Dg@DHo@XFGO@GK?GE@EE@M@@QJ@G@@EA?E?@E??C@@EI?KKBEE?AE@CW@A[??M?@Q?@S?AOAAK?GW?CE?CG?AK??I?AM?AI?AK@AI@@G?AI?CE@CI??C??I@?K?AG@CG?EI@AE?AI?Ai@B@[A?U??G??GA?G??E?AM?@K?DOAFc@A?G??G?@C??C@GI@EC@EA@GA?GC@EE@GOBCG??G@AI@Ic@BEUBGS@ES@IYBEI@CK@CO?EOB?C?AC??C?EM@CE@IQ?MI@IE@GI?OE@G[@MM@GG@IBBEOBGC@MFBU?DY@Fa@MFMDBY?DKGBMCBGQ@CI@_@EBWY@UMBQA@m@i@BW_A@I]@Q[@MQBKG?EG@AQ@SO@Kc@@K]BG_@@GQ?O[BQ[@G[?CM?Yg@@I?@GI?KU?Q]@QM@KC?IK@CM?OU@K[BC??IN@IB?SCBWTBQ\\BOF@YHBUTDUJBa@KAA??Y?ASRAC??GKASE?GK?]{@@]_@?Og@?OO@W}@@]_@@C[@SU@Ka@@SQ@GE@GE??A?AK?CM@CE?O?@OU?KA@QK@GM?G@?GO@e@GDw@u@H_@IJIBBILDMRDc@YL_@OLOTD[@JKMBE?@_@GFWED_@WHSIDSQHQKFmATZSMDMOBSRFIF@EZDEV@ED@I?@GM@AO@MYDMI@m@OB_@[@M?@Q]?Wg@?UY@UO?SM?]_@?M@?_@m@?QK?KSAKEAOBAe@_@CIAASAAYJCQECO?AY`@COFA[`@AQDAOI?O@A]F?If@?OZAGt@?KP??\\@Md@?@n@@?N??D??J??H?@B@DH?BH@?B?AD?AJ@?F?BL??F@@H?AF??H@?D??L?EH@CP@AL?@J?AJ@?H?CD?CB@IH?CD?AJ@?@?LZ@@F??B?CH??L@?P?@\\?KdAA@j@??F?An@?Id@ASI?OKAMK?Me@?GI?GI?C??`@x@A\\VARHACb@C?v@EK\\CWl@GCv@IAb@ESZE@v@ISVESJCSZGUDEUACe@t@MUJEOAEQZIa@RMs@NUMACGSEKREQHGQZIQ?EWNKKVGUh@MO?EMUE]XIWHGW`@KMj@OGh@KSd@O[t@O]p@MWFGIlBUQFEi@IOg@RSKRGk@NUYTMq@HWGv@MMFGC\\IQf@MMj@MHh@IBt@GY`@GWf@IKp@KYn@M]dAO_@^KGp@IOXG]p@Ic@DIY@ESLEi@VIe@?Gi@LIG`@EOh@G@d@C\\`ASDj@IEjAO@lAKDxAMHdAGSb@GOPAGXCSI?o@Q@aAu@Di@w@DOaAHOs@HAoBRNg@HFg@FLw@HKQFCi@LQm@PQYJOUHHe@J?q@LMWFQ_@J@e@LKc@NE_@Lm@_@\\c@UDUB@UCBQk@?Kg@EMe@EKc@EKa@CG[CCWACQAAQAAQAEUCG]AKa@CKc@AOc@CO_@AQYASQ?QI@QC?OA@M@?QB?UF?YH?]N?_@N@c@NDc@NFa@LD_@LB]JD[LBYJ?[L@YJ@a@P@a@IDcABJwBIP_@JD_@CBk@WFOABo@RJUNDo@~@Ts@l@RMD@YCFMBBYLDiAZRsBBTk@QDKC@oA{@JiA_A@w@[?U_@?Q[?]JAg@QEo@FCm@_@Gu@EEu@SEIAAWMAe@YCu@ICw@a@ESAE{@LKa@XGOFA_AFIq@KA]EAgAw@BaA[DgADAa@Z@QF@YGBa@QB]?BMH@MhA@QG?oBwBFoBiB@cEoDIkAi@AMG?sCmEEMK?UI?S[?GI@EA?OL?w@M?Ug@?AC?Cm@?IuA@@i@?@sAB?qAHs@IJ[IDAA@a@QDq@IJi@MFU@B]ZDg@ZH]LDyAe@\\UCHYBHaBXh@SGF]IHWAF[[HQIFMMDAUBMIDGOBKIDGOBKSDU?D]]Ja@OJQOD_@JHK^D]JDQDDUEFW?HW@Fq@wAT[iAHUc@HSu@L_@[LW[JQBDOEBYs@Ji@k@N[s@Ri@_AVSi@LQYH[k@Lq@[PCI@e@q@NgAiAd@q@eBTLiBH?S??K@AM?AK@EG?EM?SS@EK@CG?AG??C?AO@Ck@??o@ABK?JaBA@E?Zs@?KE?Q~@?K`B?WF?Cm@?Ey@EM]ASWCWJCk@EI_AZMSGGgBRe@KMCiAe@Ss@GMUOEmAYU}@i@Oo@FOo@SO[SGs@b@Q]KGk@CQe@`@Oa@RMQEGi@BOSCGMQEm@KKc@HIQQE_ABQs@OOWFE]MGaASOa@PEWj@CUVGOGCg@QIg@]KYTGk@?I{@\\OUf@Em@j@K_AhAOsA|AK{A`BMe@LE}@WM_ATM_CFUeAVKo@FIw@DGu@d@Em@EEYVG_AROm@^Ko@@Iu@b@OyAd@SaBp@Qe@^I_BbAMc@VCYH?CZ?B[?pAmHTrA_JtAjAeK`Cp@{EpAJuBd@IkGhAA{BX@{AP?uABFkBDCuBAKgA?YoA@IQ?Hg@?LYAQc@As@cBAm@o@ACeA?Wu@AOkAAOiAAYgAAO}@?WkABUm@@OoA@MaA?SY@UyAHCoAFb@cAB`@g@@d@kA?b@]?LsA@VmAB\\_BBN_BFByARCa@JGe@NCs@P@iBZEoATBo@JFiALAeALWg@L@gAPCyARA}APQmAPk@o@RNu@Jb@oANNoBPJiAL@wBR@qBXHuBR?cDXReBNA}ANLwANVaBP`@cBREgALSuANGy@JPaBNXsALS]DEs@D@gBNHcCTJmBJL{@FGqAHWa@FOsAJD_ADF_@Da@u@HIeAJBoAJ`@qBNb@gAJv@eALd@}AJTu@Fb@aAB^q@@f@i@?Ty@@L}@@Cw@?S}@@YgC?QmC?]w@?[??qAH@Iy@@BS?NCAr@]?bAcA?`B}B?fAiA?fAiBAl@cBAC}B@AaC?n@yGATyCAX{CCJuAACqAAN_@?Go@?VM?NE?W}@?_@iB@OB?Sk@@QcA@YeA@K_@?",
     race: {"year": 2025, "record": 9278, "legs": [1683, 1943, 1070, 811, 1088, 1257, 1187, 1127], "about": {"record": "Billy Bland's 2:34:38 from 1981. No checkpoint times for that run turned up, so these are estimates: his finish time shared out like the 2025 winner's official splits. The way up Bessyboot also changed in 2003.", "winner": "Official splits from the 2025 race, won by Finlay Wild in 2:49:26."}},
+    climbs: ["Bessyboot", "Glaramara traverse", "Esk Hause and Calf Cove", "Scafell Pike", "Great Gable", "Dale Head"],
     points: [
       [54.523546, -3.147192, "Start - Scafell Hotel", "Right over Hazel Bank bridge, then right along the walled track to Stonethwaite bridge."],
       [54.504506, -3.156341, "Rottenstone Gill", "Leave Combe Gill and climb the gill towards Bessyboot."],
@@ -216,6 +223,7 @@ const BUILTIN = [
     ] },
   { name: "Wasdale", track: "cqjkId}{RwCGmDMCsAA?E?PEAVC?`@CAJE?FA?d@M?HE?NK?v@KGv@JGv@^GVAANUCFE?FDANFAFF?DB?LBAZICdA\\GR@A`@METDC\\ZELDALCARQERCCZBE~@EMbADORACNFCVPGR?CPGCJECLBABDAVTC|@^KzBx@Ql@DG^IEFGABB?HDABT?LRAZLABD?DR?Zh@Cx@bAEZPEFLAHLALXEJJAp@VI`@j@Cj@RENB?RECN??NFAJHAfAhAMVRCPHC^f@EJD?TCCP?AXXCv@l@ENPAr@jAGLTABH?@RAH?AJDALLCDVCRFEJECHDAFj@EFJAHBAh@HGJHADCAPCCNBAVIEJ@AHJAZfAIXPEPBARCCRDCz@f@Kd@PGTTELTAFVCd@bEWBl@EAt@IBn@GAd@EAJA?x@ICl@INXEDNCD^GBNALJELHEHJC@VEFpAQHXEFd@GFt@KPbAORfAQJ\\ELJELXGX^Kd@rAWBHARr@K^d@Kb@^KR\\EN`@ELh@Gl@nAOl@hAOj@x@Od@f@Mv@n@Q^PKXHGj@\\Oj@v@Sj@f@MPDEZAGFBAXh@EHF?XHC@h@CNd@A@pA?Bx@AFjCGDfACLr@ETj@GZf@E^x@Ef@fAG^hAGNl@CXl@Cl@j@CZ^CTn@E`@z@GZt@GRf@AXp@EJf@APZ?Nh@AVn@ATf@?NTALB?J@?\\PART?PH?ZF?VB?J??D@?AH?CR?Ih@@E^?C\\?@b@@BV@P~@@Rd@BNv@@?f@?RbA@Rx@@Vf@AHfA?zA~JCVjABdBrERT`@@d@ZBPt@Dh@pEL@lABBj@?BF?JN?P`@?LT?LdA@ZjBHNb@B`@h@BtA|CPTr@B`@f@HJ^Bb@bALNLDt@xARp@lBRb@`AHvChGNp@p@Dh@x@Bl@j@DLX@p@pBJ\\h@Bh@d@Bz@zADf@`A@Pb@@f@l@@Nh@@\\p@AVv@?h@`BCb@`AC^^?r@x@?Tf@@t@hC?~@|BGv@bCKj@pBUBDAFTC@j@GT^An@bACJf@?VjABb@f@?h@^?VJ?hARGz@d@GVPCDJAZ@CVHCd@VA^\\ARX?JXABF?XV?XNA`@PAb@V@PV?FB?CN@FJ?JV?HL@?R@Ab@B?`@BJ\\BNX@VJBVHBPN@LBBjA~ARf@l@JLL@HH@\\^BjApAXBN@DLBHVDDTDPd@FR^Fr@h@PJLDF^DLzARThDf@\\hIz@?h@FE`C\\Kn@JQp@Lc@hCd@k@lBb@GxAXCPDO\\Lg@|@ZKf@JEx@PBj@JAB@?HB@D@EJBG?@AB@GA@AFBKHBCHBEPBI?BGABCF@BF@I\\HCZFQCHENDMLFEJBILDALBEFBAXFITDWDHIDDENBQNFMKFIBBALB@RBCLB?XDG@B?d@H@J@EFBEGBGDBEA@?HBEE@@LBM@DK?DEBB?J@K?D?NB?JBO?DCPB?TD?H@M@DKDBIFB@LBG?@iAJR]ADc@KFKC@y@c@H]IDWADODBQHBO@@WOB}@}@Hk@EBIG?EM@MG?AE?a@k@@]G?MG?QnA@UdA@ET@w@dBBc@h@Au@f@@i@n@?i@f@?GJ?GB?Mc@AIS?sAT@cArABeAhCA[~AEWjBG{ArBKDN?BJAqA~AGM~@?Kj@@a@t@BCr@@n@pFLCH@KX@[r@Bg@fAB]r@@Yb@?[P@c@b@?QXAq@dAAKB?UK?SKAO??IL?EX?YvB?q@hDBUv@?Oh@?SQ?cAmAAS]AQk@?Kg@?e@sAE[y@Ci@iEEOoA?Se@AI_@??}A@?eB@]k@?]U?Um@?YuA?m@qA?KI?SOAKe@?OS?KO?AQ?Aa@?Ka@?eBiBA{@{@@kAu@@MI?qA}@@a@K?g@OAsA}A@kAeC?k@m@?a@cACKQ?So@A[kA?WuA?yBY?cDXCaCYE}DX?{AJCeABAC???S??U??E?YFAKI?Oa@?k@Y?IQASa@?Iy@AMS?OK?YIAkAYIWIAoBIQe@LGs@CISWEq@CIUOESAE[SIQAEODEGTEIVCW@GEDC_@SKQHEG^EA\\E?VCMNEMd@Gk@t@Om@nASk@hBMOFA[LCGBASTCODCUEEKKAMOCKIAIAAu@FGc@AEWMEyEw@e@UUAQBAAB??L?@HAEn@CSn@KGAAOSEIMCaAF]u@\\[M@G[GIyAs@c@I?Aw@JS_@LKMHCa@b@OoAh@YgAx@WuA`@W}AASo@KIY?C{AdAQWHCq@f@Gw@p@Ec@ZGmAlAMI?Ag@TGKJAS^CIRAq@FIIJAOGCo@EI_@BE{Ab@UcAtBUc@RISZGYPGo@n@Os@^SWRIWTK[^M_@x@OkBx@m@m@^Qc@ZK{@h@QK@Cc@LK_ALQaAb@Mo@JKyBOUaA?MeAEKmAOKmABKmBEScAIMkAYMc@QC]@Ec@ACSBCc@ECa@MCIHAW?Ac@BAi@DC_@LCYBAYFA[A?aAE?c@JAMK?AO?DY?Bo@ACn@@EX?KY@KO?k@}@Be@gAFiAsDNYyAFOa@Bm@kAV_AmCn@w@uAb@YYNg@URc@CN{@]TaAURuABVg@JJs@BLi@NFc@@F[JDgABNe@LHS@Ba@MD]CDqEuANc@??SC?i@UAgAaAE_@OCOGCsAcAKWSAc@g@CeAaACsBmCKsAkAKaAoAKm@i@C_@e@A[W?e@WCw@i@CSIAWC?iA[Ae@CA{@_@?U[A_@_@?YLA}@c@CMMAgCqFE{AeDMmAiDIO]?mDcE?gCgCIkAoACIQ?CS?]}@A_AyAGyCcEIyAwAAQM@_@]?GI?IM?e@mBEMe@CSaAGc@aCUUaAMQwAMC]CIsHi@BgFWFgBCGiC?Mm@@mA}DIcBmDI[u@AQk@Am@oBCoCkG_@uA{DOO]Ce@y@ImBcE]qAaE_@Um@G}@wAWWYIm@e@Kw@e@O[QAGMAESA?U?Kd@CKb@CWJCYBEWHCqAZOi@^Ge@GA]MAi@KAqAo@AUA?iAu@?u@q@Ds@c@D][B[MBUA@CI@[_@@]k@Bu@gBCi@mAIQg@?I_@AC[?AgCIAa@AOgAGIc@AQqBCCiB@@}A@XqBJ?}BLBs@DE}ADYcB?GW?o@aANsA_BRg@cAFKO@GY?Ug@BEA?c@u@Eg@i@O[c@KCKCEEAAICC[IK_@KU[M[EOMGEOMGW_@MSEIECAAMCEe@CISCIIAQSEEKAMGCSUGAUC?UCI_@GAMAOSGMACGEAGMCAQACIACEAMACEYCIQC?SCIIAWQESYCIKAGSAOICOOAIW?EQ?a@c@CWg@?MY?e@i@?Q_@??K?BI?FM@B]?P[@DU@L_@@TYD\\k@HNiALJ_ALTaANB_@D?]Bb@mAJViCJ^yCJTkBHLaCDJyCNDuAJ`@oATC}@LVmALHQBEg@BHo@F_@uBHG}AHGuBNNqBBRaB@`@aBF^{A@`@_B?d@qA?Re@?Ri@@TG@f@i@DdAmCPNe@BJi@@Ns@BFU@f@wAFDa@@C_@BHM?Gs@BBG@Ag@@Ba@BD[@A{@BBUBCs@HGe@FAO@EQBAOBS_@H@[FJCBIYFHODWi@JA]DKWDX_@JS[FTMFPEBDe@FHYB[{@LO_@FAM@IEBFQBOq@F@UDD_@DCUD@YBG_@FGGBA]D@S?CO?Q[?ES?GC?EM?AM?AE?CW?@}A@H}A?Bc@@Ac@B@e@@Lk@BFsAHBo@DRsAHRG@H[?Hk@@?oABCw@B@o@@Do@BLwABD_A@J{@BhBwGTPe@?`@o@Ap@e@@P]@Ps@@\\}@D`@wBHr@uB@Gc@?AI?ES@]a@@D_A@C_@?BYBBM@?OBEI@?U@BOBHWBPSDXo@DR@BHK?DWBDs@DH{@JFsANHOBCu@HKu@H?a@DJq@FA[?[_@BIM@CO?Ci@@?i@EFaAEFqCK?eBEJeDIFcAGAeBKF}BEJ{ACRaBEXwCKD}@CRuA?BY@?y@@Bc@?d@mEGDgACToB?TwA@@iA?F]A\\_A?L{@Ct@{CMb@cAGX}@Cz@yAE`@qACN[Ax@cA?P]?^oA@bAqBCT]E`@a@IPWCTBE\\GCJGADU?Ro@ER]CfAq@WTUGR]I~@qBa@^a@Ej@}@IVm@APm@ALE?RC?b@S@HM?Hc@@D~@?LnAADbAADj@BHe@@\\aABr@}A?l@y@?d@a@CD]??Q?Aa@EB[AAc@CUg@Gi@aAKCUA]q@Iq@qAWSm@MWk@EOEAIMAUOCV_@IZe@O?eAQ`@u@Qd@EQFCA^SORiAWf@?Sp@O]J_AUt@e@Wh@m@Q@A?NSKVKONc@MPOKD_@KHi@QVWOXYSJ_@KRa@OHk@MFKEBGADECBEA@OEFKEDWCZ}@GF_@EDo@EHIBAO@FI@FG@DM@FG@DM@@S@Kq@FMgAJFQ@Be@DEg@FBm@H@]DIWFBSB]aANAe@FNi@F?WBFIBh@MDd@?F^[DHB@FIBJC@LFDJI@H@BNIBH@BLSBN]F@O@LIBCOB?M@DI@DI@^_@JPc@HJa@FLSFJ[DFSBB]DFWDNODXa@JCu@JIi@JLk@HHg@JF?DB]FLGF@g@J@IBBE@ZAJTGHHEDNOFRKHVCHJSFf@SNRHFT?FPGFBw@JDu@JJCBJCD\\q@NDODJSDHQDFYFJKFDOB@YFJ]J@MBLMDHSFHEBLCBT[FF@@BHBHJBFA@F@@BI@FOBHODBQBFE@F?BDI@HEBJ?BD?@HKDFOBFGBHAB@E@?K@HABDDB@L@@?@J@BZGJVGHRSFL?BP[HF?@F@@HCBJG@\\q@JFC@T@DNCBDA@BE@FE@FOBFG@JCBFK@JKB?K@AS@?WBHIBHQ@@OB?S@@]D@YBJQ@J[@J]@BO?Cg@@Bc@@SI?OK?MK@Me@?GI?GI?C??B??FH?FHALd@?LJANJ?RH?He@?@o@@?G@Ak@@JeA@A]A?QA?M?BI??C?AG?M[A?A?@KABE?HI?BCABE??IA@K?AK?@MABQADIA?M??EA?I?@G?AIA?G?CMA?G?@K?@E??CACI?EI?AC??I??KA?E??O?Ao@ALe@A?]@JQ?Fu@@N[?Hg@?CQA@O?Cc@A?m@CB[?F]CE]CEu@E?I?GKA?_@CCgAGB[ACQAAaAEJa@CDe@CRc@E\\s@IR[EPKEFQCPGCNIEP]ENWERWEBYCP[EHOCHQANOCJSCH[AJGCJa@Cb@SGTQEJECLKAHOCFOCPOAFUCJCAHOA@[ADYCFSAFI?POAJGAFM?JGALO?FOADOA?Q?RWCPSANQAVYCLQADK?@I?B[AAQ?E[AH@AHN?FH?DF?DG??G?BI?FGAFQ?B[A@O?HOARGAJQAf@w@Cf@{@ENQ?DGA@C?BE?Nm@EJ[CHUALYCNa@CXa@CR]CNUAF[AHU?DI?LK?NQ@NO?LM?NG?j@a@BPI?NK@\\c@?R]?HO?b@OA^MA^UALC?F@AFA?RUA@IADG?FCABC?FQAJYAJm@CTi@Eb@u@K`@{@KJ{@EJOAD_@AAWCJm@CJi@ALo@AJa@APWAP_@CNQAHWAD[CB[AEQA@Q?AWADWACg@CKg@ABUAJ_@CPs@Gb@u@Gn@s@IPe@CJq@EHq@APe@Cd@g@EC[AEE??OA@K?HSALg@CRq@En@u@IH{@EFi@C?EADK?NUCLYAK_@CYw@GUWCEk@E?g@E?f@DDj@DTVBXv@FJ^?JC?XR?JH@LV?FPABB?R\\CZXEZ\\Cb@zAIp@pAMJXEb@fAK\\fAENv@ADhACLz@CNC?NCAAdBEQzCKMhES?|@EFhAIDxBODLA^z@AX|@C\\jBCJdBCJn@AHx@C@fAAHfA@Bn@?Tj@ANf@C@l@ECr@EGrAKCn@GEl@GC|@KDH?@`@G?NA?TC@LAJ@CLAAIDACL??N?FFALB?D\\AFJ?FLATCAFH?Rl@A@l@?VlAC^j@AZr@CZxBSB^EL\\EX\\GLJCLACNIEbBj@U`AtBAp@bACVPCJZAXICPLCP?AFDAH@APNCHLAPDALH?LD?Z\\@\\j@?JZ@Fb@@?n@BV~ADDz@BLTBBL?Ab@BRt@HH~ALCbA?FrAAHx@ATt@CRRCb@nAKFj@GElCUDXAMvAEEr@@V`@B`@bAD?hAFBr@BHl@DBXD[jAP@d@DP\\FZH@FP@Lz@BBD?P?AFLCFHCDLEBn@Kn@^Ur@`@WT\\Kl@h@S|Aj@c@LFCLHCZLIPZER`@CPLCFTADTAC`@ABh@?HZ??TABf@?AN??H?BH?AP@CJ@GH?GD@E??GE@IA@GD?GF@IN@GV@CR@AR@CN?CB@EF?@H@@P?Cb@BBl@B?V@AL?M`@BKZ@C|@DEd@@Of@BQf@BATB?N@KZBALBA`@BBb@D?XBAVBGPBEH@GXDA\\BGRDKLBEL@EH@CH@KZBMx@HEXBEJ@CXDA\\DMd@HKjAP?`@FGJB_@VJSVHELBKPBIRBGd@F@XBCB?A?@MEBUODQMBUIDWe@DOa@HOg@JCSDGEBIBDY\\LYTJOJDa@`@LYXJe@PNKZFMJDILBIH?GA?IL@MH?MC@CD?I@?AT@CH?MFBMNDOp@JEZDB`AJEVD?T@FPB]j@HUr@F[dAHGr@DM^BGj@DS`AFUrALMv@Fm@`BHYjAB]bACKZAGb@ABp@??b@@Jb@BPp@@HX@Rf@@Nj@@F`@?Br@@Fj@@HfA@@~@BB~@BDb@@FhABCn@BKfBF@X@Ap@F?v@DI|@H?\\BHb@BDTB?l@DK`BHK|AHB|@D?pAFCd@D@r@@OfAB[|BDM|@BUbBFMxADAP@@N@DT@A`@BAb@@GH@Cn@DIf@D?d@H?f@FH`AN@vAPJhALGx@JFf@DHpBP@bA@DtA@NrAF\\bCRHfAJFtBRH`BPB|@LPp@NDPFDJBNHFAFBCNBELDAD@BD@DFBJNFD@@FJDBF@DFBDLDDFBDB@DHBHHDNBD@HBCLB?RBFFBHBD@RB?NBFZH^f@RNLHLHFPCHHPF`@pA^Tn@RD^HX^LTl@NxAjDV@JB@D@B?@BD@PTJDLBHFDT~@TT|@LBPBBD@DB@RRFNFDLTDTPFDNBJZFFVBLLDf@bAVVXJFHBJRDHPDFDBDHBBD@BFB@ZD?F@z@nBd@ZfARTdBXPb@Jx@`Df@b@~BZA~@LDdBPJnD\\NvBLPzAJHP@JHBLNB@D?BZBBZBEd@B@xAHQdAFKfAFUx@Fo@dBHAN@Mf@BQR@M\\@[pADShABGd@?QfB@",
     race: {"year": 2024, "record": 12321, "legs": [1906, 1139, 1727, 2165, 2167, 1544, 1334, 828, 252], "about": {"record": "Billy Bland's 3:25:21 from 1982. No checkpoint times for that run turned up, so these are estimates: his finish time shared out like the 2024 winner's official splits.", "winner": "Official splits from the 2024 race, won by Finlay Wild in 3:37:42."}},
+    climbs: ["Illgill Head", "Seatallan", "Scoat Fell", "Pillar", "Great Gable", "Esk Hause and Calf Cove", "Scafell Pike"],
     points: [
       [54.454099, -3.261149, "Start - Brackenclose", "Field east of the NT campsite. Up to the Burnmoor track, then Illgill Head."],
       [54.432799, -3.283045, "Illgill Head", "Fast grassy running along the top of the Screes."],
@@ -278,8 +286,26 @@ const VIEWS = {
   Above: { back: 350, up: 1500, ahead: 0, lift: 0 }
 };
 
+/* key climbs: runs of 70 m or more that never lose 25 m on the way, with the flat run-in and run-out trimmed off */
+function findClimbs(Z, st){
+  const runs = [], n = Z.length; let lo = 0, hi = 0;
+  const shut = i => { if (Z[hi] - Z[lo] >= 70) runs.push([lo, hi]); lo = hi = i; };
+  for (let i = 1; i < n; i++){
+    if (Z[i] > Z[hi]) hi = i;
+    if (Z[i] < Z[lo] || Z[hi] - Z[i] >= 25) shut(i);
+  }
+  shut(n - 1);
+  const w = Math.max(1, Math.round(200 / st));
+  return runs.map(([p, q]) => {
+    let sum = 0, best = 0, from = p, a = p, b = q;               /* the stretch that gains most over a 5% ramp */
+    for (let i = p + 1; i <= q; i++){ sum += Z[i] - Z[i - 1] - .05 * st; if (sum <= 0){ sum = 0; from = i; } if (sum > best){ best = sum; a = from; b = i; } }
+    let max = (Z[b] - Z[a]) / ((b - a) * st); for (let i = a; i + w <= b; i++) max = Math.max(max, (Z[i + w] - Z[i]) / (w * st));
+    return { a: a * st, b: b * st, up: Z[b] - Z[a], top: Z[b], avg: (Z[b] - Z[a]) / ((b - a) * st) * 100, max: max * 100 };
+  }).filter(c => c.up >= 70).sort((x, y) => y.up - x.up).slice(0, 12).sort((x, y) => x.a - y.a);
+}
+
 class Route {
-  constructor(name, pts, points, race){
+  constructor(name, pts, points, race, hills){
     this.race = race || null; this.name = name; this.pts = pts; this.cams = {};
     const la0 = pts.reduce((t, p) => t + p[0], 0) / pts.length, lo0 = pts.reduce((t, p) => t + p[1], 0) / pts.length;
     const kx = 111320 * Math.cos(la0 * RAD), ky = 111195;
@@ -322,6 +348,10 @@ class Route {
       from = at;
       return { lat: p[0], lon: p[1], name: p[2], note: p[3] || '', s: at * st };
     }).filter(Boolean);
+    this.climbs = findClimbs(Z, st).map((c, i, all) => {
+      const top = this.points.filter(p => Math.abs(p.s - c.b) < 300).sort((p, q) => Math.abs(p.s - c.b) - Math.abs(q.s - c.b))[0];
+      return { ...c, name: hills?.length === all.length ? hills[i] : top ? top.name.replace(/^CP\d+ /, '') : 'Climb ' + (i + 1) };
+    });
     /* effort per metre: slower uphill, a bit quicker down, slower again when very steep.
        Only shares time out inside a section; section times themselves come from race splits where there are any. */
     const zs = gauss(Z, Math.max(.5, 40 / st)); this.W = new Float64Array(n);
@@ -540,7 +570,7 @@ async function googleMap(box, key){
 }
 
 /* ---------- flight ---------- */
-const routes = BUILTIN.map(b => new Route(b.name, unpack(b.track), b.points, b.race));
+const routes = BUILTIN.map(b => new Route(b.name, unpack(b.track), b.points, b.race, b.climbs));
 const SPEEDS = [.5, 1, 2, 4], CRUISE = 120;             /* metres of route per second at 1x */
 let full = false, viaApi = false, idle = 0;
 let eng = null, R = routes[0], s = 0, playing = false, view = 'Chase', speed = 1, over = true, cur = null, blend = null, need = true, last = 0, slow = 0, wake = null;
@@ -555,6 +585,7 @@ function repace(){
 }
 const shape = () => $('stage').clientWidth / ($('stage').clientHeight || 1);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pick = null;                                      /* the climb being flown, if one was chosen */
 let turn = 0, orbit = 0, vel = 0;                      /* orbit: seconds of slow turning left */
 const target = () => over ? R.overview(shape(), eng ? eng.fov() : 37, turn) : R.camera(view, s);
 function cut(ms = 1400){ blend = cur ? { a: cur, t: 0, ms } : null; need = true; }
@@ -563,8 +594,9 @@ function frame(t){
   if (eng){
     vel += ((playing ? 1 : 0) - vel) * Math.min(1, dt * (playing ? 1.6 : 4)); if (!playing && vel < .02) vel = 0;
     if (vel){
-      const go = dt * speed * vel; s = R.T ? Math.min(R.len, R.when(R.at(R.T, s) + go * R.total / (R.len / CRUISE))) : Math.min(R.len, s + go * CRUISE);
+      const go = dt * speed * vel * (pick ? clamp((pick.b - s) / (90 * speed), .06, 1) : 1);   /* a chosen climb slows to a stop at the top */ s = R.T ? Math.min(R.len, R.when(R.at(R.T, s) + go * R.total / (R.len / CRUISE))) : Math.min(R.len, s + go * CRUISE);
       if (s > R.len - 1){ s = R.len; if (playing) pause(); vel = 0; } need = true;
+      if (pick && s >= pick.b){ s = pick.b; pick = null; vel = 0; if (playing) pause(); }
     }
     if (over && orbit > 0 && !blend){ orbit -= dt; turn += dt * .035 * Math.min(1, orbit / 3); need = true; }
     if (blend || need){
@@ -610,20 +642,21 @@ function setFull(on){
   } else if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   measure(); need = need || !vel && (over || !!cur); stir(); hud();
 }
-function seek(v){ const was = s; s = clamp(v, 0, R.len); if (over){ over = false; cut(1600); } else if (Math.abs(s - was) > 400) cut(700); need = true; }
+function seek(v){ const was = s; pick = null; s = clamp(v, 0, R.len); if (over){ over = false; cut(1600); } else if (Math.abs(s - was) > 400) cut(700); need = true; }
 
 /* ---------- read-outs ---------- */
 function hud(){
   const z = R.at(R.Z, s), g = (R.at(R.Z, s + 60) - R.at(R.Z, s - 60)) / Math.max(1, Math.min(R.len, s + 60) - Math.max(0, s - 60)) * 100;
   $('clk').textContent = R.T ? clock(R.at(R.T, s)) : '–';
-  const leg = R.T && !over && R.legs.find(l => Math.abs(l.to - s) < 420 && (s > l.to - 260));
+  const leg = !pick && R.T && !over && R.legs.find(l => Math.abs(l.to - s) < 420 && (s > l.to - 260));
   $('cp').hidden = !leg; if (leg){ const m = `${clock(leg.clock)} on the clock, ${mins(leg.time)} section`; if ($('cp').textContent !== m) $('cp').textContent = m; }
+  if (pick){ const m = `${Math.max(0, Math.round((pick.top - z) / 10) * 10)} m still to climb`; $('cp').hidden = false; if ($('cp').textContent !== m) $('cp').textContent = m; }
   $('km').textContent = (s / 1000).toFixed(1); $('el').textContent = Math.round(z);
-  $('up').textContent = Math.round(R.at(R.climb, s)).toLocaleString('en-GB'); $('gr').textContent = Math.round(g) + '%';
+  $('up').textContent = Math.round(R.at(R.climb, s)).toLocaleString('en-GB'); $('gr').textContent = Math.abs(Math.round(g)) + '%'; $('grw').textContent = Math.round(g) > 0 ? 'climb' : Math.round(g) < 0 ? 'drop' : 'flat';
   const near = !over && R.points.filter(p => s > p.s - 260 && s < p.s + 420).pop(), next = R.points.find(p => p.s > s + 20);
-  const a = over ? R.name : near ? near.name : next ? next.name : R.name;
-  const b = over ? `${(R.len / 1000).toFixed(1)} km, ${Math.round(R.climb[R.n - 1]).toLocaleString('en-GB')} m of climb` : near ? near.note : next ? `in ${((next.s - s) / 1000).toFixed(1)} km` : 'Finished';
-  document.body.classList.toggle('plain', full && playing && !near); $('stage').classList.toggle('far', over);
+  const a = over ? R.name : pick ? pick.name : near ? near.name : next ? next.name : R.name;
+  const b = over ? `${(R.len / 1000).toFixed(1)} km, ${Math.round(R.climb[R.n - 1]).toLocaleString('en-GB')} m of climb` : pick ? `${((pick.b - pick.a) / 1000).toFixed(1)} km climb, ${Math.round(pick.up)} m up, ${Math.round(pick.avg)}% average` : near ? near.note : next ? `in ${((next.s - s) / 1000).toFixed(1)} km` : 'Finished';
+  document.body.classList.toggle('plain', full && playing && !near && !pick); $('stage').classList.toggle('far', over);
   if ($('ttl').textContent !== a) $('ttl').textContent = a;
   if ($('sub').textContent !== b) $('sub').textContent = b;
   drawProfile();
@@ -639,6 +672,7 @@ function drawProfile(){
   c.lineJoin = c.lineCap = 'round';
   ridge(w, true); c.fillStyle = fade('255 255 255', .24); c.fill(); ridge(w); c.strokeStyle = 'rgb(255 255 255/.6)'; c.lineWidth = 1.5; c.stroke();
   if (hx > .5){ ridge(hx, true); c.fillStyle = fade('255 46 136', .6); c.fill(); ridge(hx); c.strokeStyle = '#ff2e88'; c.lineWidth = 2.5; c.stroke(); }
+  if (pick){ const x0 = pick.a / R.len * w, x1 = pick.b / R.len * w; c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, h); c.clip(); ridge(w, true); c.fillStyle = fade('255 255 255', .6); c.fill(); ridge(w); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.restore(); if (hx > x0){ c.save(); c.beginPath(); c.rect(x0, 0, hx - x0, h); c.clip(); ridge(w); c.strokeStyle = '#ff2e88'; c.stroke(); c.restore(); } }
   for (const p of R.points){ const x = clamp(p.s / R.len * w, 3, w - 3); c.beginPath(); c.arc(x, y(R.at(R.Z, p.s)), 2.4, 0, 7); c.fillStyle = '#fff'; c.fill(); }
   const px = clamp(hx, 6, w - 6); c.beginPath(); c.arc(px, clamp(hy, 7, h - 7), 5.5, 0, 7); c.fillStyle = '#ff2e88'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
   cv.setAttribute('aria-valuemax', Math.round(R.len)); cv.setAttribute('aria-valuenow', Math.round(s)); cv.setAttribute('aria-valuetext', (s / 1000).toFixed(1) + ' km');
@@ -653,7 +687,7 @@ const drawViews = () => { $('view').textContent = view; $('view').setAttribute('
 $('view').onclick = () => { const k = Object.keys(VIEWS); view = k[(k.indexOf(view) + 1) % k.length]; over = false; cut(1300); drawViews(); };
 const short = n => n.length > 14 ? n.slice(0, 13).trim() + '…' : n;
 const drawRoutes = () => seg('routes', routes.map(r => short(r.name)), routes.indexOf(R), i => { $('mo').close(); useRoute(routes[i]); });
-function useRoute(r){ R = r; s = 0; vel = 0; over = true; turn = 0; orbit = calm ? 0 : 60; blend = null; cur = null; if (playing) pause(); label(); repace(); eng?.setRoute(R); drawRoutes(); hud(); }
+function useRoute(r){ R = r; s = 0; pick = null; vel = 0; over = true; turn = 0; orbit = calm ? 0 : 60; blend = null; cur = null; if (playing) pause(); label(); repace(); eng?.setRoute(R); drawRoutes(); hud(); }
 
 $('play').onclick = $('fplay').onclick = () => playing ? pause() : play();
 $('full').onclick = () => setFull(!full);
@@ -700,6 +734,25 @@ function drawSplits(){
 $('spl').onclick = $('spl2').onclick = () => { if (playing) pause(); if ($('mo').open) $('mo').close(); drawSplits(); $('sp').showModal(); };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });   /* tap outside to close */
 $('spx').onclick = () => $('sp').close();
+
+/* ---------- climbs sheet ---------- */
+function drawClimbs(){
+  $('ch').textContent = R.name + ' climbs'; const a = aimOf(R);
+  $('cl').querySelector('table').hidden = !R.climbs.length;
+  $('crows').replaceChildren(...R.climbs.map(k => {
+    const tr = document.createElement('tr'), b = document.createElement('button'), sm = document.createElement('small'), cell = x => { const d = document.createElement('td'); d.append(x); return d; };
+    b.textContent = k.name; sm.textContent = `${Math.round(k.up)} m up, ${((k.b - k.a) / 1000).toFixed(1)} km`; b.append(sm);
+    b.onclick = () => flyClimb(k);
+    tr.append(cell(b), cell(Math.round(k.avg) + '%'), cell(Math.round(k.max) + '%'), cell(R.T ? mins(R.at(R.T, k.b) - R.at(R.T, k.a)) : '–')); return tr;
+  }));
+  $('cabout').textContent = !R.climbs.length ? 'No climbs over 70 m on this route.' : 'Steepest is measured over 200 m, from map heights. ' + (R.T ? `Times are estimates at ${a === 'record' ? 'record pace' : a === 'winner' ? "the winner's pace" : 'your target pace'}.` : 'Set a target in Splits to get times.');
+}
+function flyClimb(k){                                  /* start just short of the foot, so the camera has settled when the climb begins */
+  $('cl').close(); if (playing) pause(); vel = 0;
+  seek(k.a - 120); pick = k; cut(1800); if (!calm) play();
+}
+$('hills').onclick = $('hills2').onclick = () => { if (playing) pause(); if ($('mo').open) $('mo').close(); drawClimbs(); $('cl').showModal(); };
+$('clx').onclick = () => $('cl').close();
 $('mine').onsubmit = e => {
   e.preventDefault(); const h = parseInt($('mh').value || '0', 10), m = parseInt($('mm').value || '0', 10), t = h * 3600 + m * 60;
   if (!(h >= 0 && m >= 0 && m < 60 && t >= 600)){ $('about').textContent = 'Enter hours and minutes, for example 3 and 15.'; return; }

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fell flyover</title>
+<meta name="description" content="Fly along a fell race route in 3D. Borrowdale and Wasdale are built in, or open any GPX.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+:root{--ink:#16211c;--soft:#54635b;--line:#d9e0dc;--paper:#fff;--route:#ff2e88;--routeink:#c4125f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#9fb7c4;color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+
+#stage{position:relative;flex:1;overflow:hidden}
+#map{position:absolute;inset:0}
+#map gmp-map-3d{width:100%;height:100%;display:block}
+#top{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#card{background:var(--paper);border-radius:10px;padding:10px 14px;flex:0 1 auto;max-width:400px}
+#card h1{font:600 20px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:0}
+#card p{margin:3px 0 0;font-size:15px;color:var(--soft)}
+#src{flex:none;white-space:nowrap}
+#msg{position:absolute;z-index:4;left:10px;right:10px;bottom:34px;margin:auto;max-width:460px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:15px}
+#msg[hidden]{display:none}
+
+.pin{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.pin b{position:absolute;left:16px;top:-6px;white-space:nowrap;font:600 14px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;background:#fff;color:var(--ink);padding:3px 7px;border-radius:5px;display:none}
+.pin.near b{display:block}
+.me{width:20px;height:20px;border-radius:50%;background:var(--route);border:4px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+
+#panel{position:relative;z-index:5;background:var(--paper);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#in{max-width:1000px;margin:auto}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+#stats div{display:flex;flex-direction:column}
+#stats dt{font-size:13px;color:var(--soft)}
+#stats dd{margin:0;order:-1;font:600 22px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#prof{display:block;width:100%;height:72px;margin:6px 0 8px;touch-action:none;cursor:pointer;border-radius:4px}
+.row{display:flex;gap:6px}
+.row+.row{margin-top:8px}
+#play{background:var(--routeink);border-color:var(--routeink);color:#fff;flex:1 1 84px;padding:0 6px}
+.seg{display:flex;flex:2 1 170px}
+.seg button{flex:1 1 auto;border-radius:0;padding:0 6px;margin-left:-1px}
+.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg button:last-child{border-radius:0 8px 8px 0}
+#speed{flex:0 0 46px;padding:0}
+#open{white-space:nowrap}
+dialog .row{flex-wrap:wrap}
+#small{margin:8px 0 0;font-size:13px;color:var(--soft)}
+#kopen{min-height:0;border:0;padding:4px 0;background:none;text-decoration:underline;font-size:13px}
+.maplibregl-ctrl-attrib{font-size:11px}
+
+dialog{border:0;border-radius:14px;padding:20px;width:min(460px,calc(100vw - 24px));color:var(--ink)}
+dialog::backdrop{background:rgb(22 33 28/.6)}
+dialog h2{font:600 24px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 8px}
+dialog ol{padding-left:20px;margin:8px 0 14px}dialog li{margin:6px 0}
+dialog input{width:100%;min-height:46px;border:1px solid var(--soft);border-radius:8px;padding:0 12px;font-size:16px;margin:4px 0 12px}
+dialog a{color:var(--routeink)}
+dialog code{overflow-wrap:anywhere;font-size:14px}
+@media(max-height:560px){#prof{height:52px}#small{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="map" aria-label="3D map of the route"></div>
+  <div id="top">
+    <div id="card" aria-live="polite"><h1 id="ttl">Fell flyover</h1><p id="sub">Loading the map</p></div>
+    <button id="src">Use Google 3D</button>
+  </div>
+  <div id="msg" role="status" hidden></div>
+</main>
+<section id="panel" aria-label="Flight controls"><div id="in">
+  <dl id="stats">
+    <div><dt>km</dt><dd id="km">0.0</dd></div>
+    <div><dt>m high</dt><dd id="el">0</dd></div>
+    <div><dt>m climbed</dt><dd id="up">0</dd></div>
+    <div><dt>gradient</dt><dd id="gr">0%</dd></div>
+  </dl>
+  <canvas id="prof" tabindex="0" role="slider" aria-label="Position along the route" aria-valuemin="0"></canvas>
+  <div class="row">
+    <button id="play">Fly</button>
+    <div class="seg" id="views" role="group" aria-label="Camera"></div>
+    <button id="speed" aria-label="Speed">1x</button>
+  </div>
+  <div class="row">
+    <div class="seg" id="routes" role="group" aria-label="Route"></div>
+    <button id="open">Open GPX</button>
+    <input id="file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
+  </div>
+  <p id="small">Recce only, no GPS on race day. Paths © OpenStreetMap contributors. <button id="kopen" hidden>Google key</button></p>
+</div></section>
+
+<dialog id="dlg" aria-labelledby="dh">
+  <h2 id="dh">Use Google 3D</h2>
+  <p>You need a free Google demo key. No card or billing. It's kept in this browser only and isn't part of the page's code.</p>
+  <ol>
+    <li>Open <a href="https://developers.google.com/maps/documentation/javascript/demo-key" target="_blank" rel="noopener">Google's demo key page</a> and sign in with a personal Gmail account.</li>
+    <li>Choose <b>Get a Demo Key</b>, accept the terms and copy the key.</li>
+    <li>Paste it here. It allows 100 map loads a day, then pauses until the next day.</li>
+  </ol>
+  <p>Using a normal paid-account key instead? Restrict it to <code id="here"></code></p>
+  <form id="kf"><label for="key">Google Maps API key</label>
+    <input id="key" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row"><button id="kgo" type="submit">Switch to Google</button><button id="kdel" type="button">Forget key</button><button id="kno" type="button">Cancel</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+{
+'use strict';
+/* ---------- built-in routes: lat, lon (1e-5 deg) and height (m), delta + base-63 packed ---------- */
+const BUILTIN = [
+  { name: "Borrowdale", track: "ecxkI|teRuDAE?CQ??Y?M??QF?e@\\?GJ?c@fA@UZ?ES?]oB?MaA?OsAAVSA^OAf@[@lBk@C|Aw@EZKAtAG?t@U@dAA@r@E?jAQBRkB?h@e@AXq@Aj@y@?TWAD]AMu@C@q@CBi@AFM?h@m@ApBk@At@c@?FL@Bv@DHZ@JB@dAF@^RAJA?p@]?~@g@@XMA~@gAEbBaA@TQAT]?Lk@Ap@cAEj@iAGl@u@Bf@CBj@]@z@aA@\\Y?Xc@?~@}A@V}@@P\\?Vz@@Jh@@t@dCBV~@APL?NLAR^??b@?c@v@AIX@QpA?o@hCBi@lB@gAjC@}@xB?IZ?K??]L@u@z@?cBxB?k@tA?_@r@?Mv@?QfB?OB?S`@?SX?g@\\ASTAQd@Au@lC?Sv@?DJ?b@t@Ab@^?|@r@Ct@x@?fAdAAd@\\?n@\\@JP?Lc@?r@cAAXg@?Hw@?JoB?De@?FMAt@^?NHATh@?`AnCCHrB?^pB?Pl@?d@fACR]Aj@E?ZdAAp@lA@\\dC@r@DEZd@CNp@AXJ?b@^A^d@?h@h@@\\z@Ah@RAVZA?WALMAd@OIDSC^eBUXgAQTmBUj@XIPVEVFABRAb@RARb@ATv@Ab@PAb@t@AXj@BR~@Bf@n@?t@b@Gt@\\Gd@ZG^TGTFAXx@CZPCTb@Ad@b@Cp@\\CVZE`A^Mp@RGXn@E`ATIpAj@MHBCNWGd@_@ONgAKpATQpB]e@`IcSiGQ{@SSaAOUq@O@g@INgAKMs@GSwAM]gAMIw@ICs@IDg@G`@mAQJUCl@_@Mp@}@Mr@k@K`@QE~@}@Kh@[Ep@w@Co@BA}@EAgAMBa@OBo@K?C{@ASq@ABMAR@Ab@QIZHE`A?Gf@G?ZHARd@FPRDNj@FTv@FEN@`@DBPJ@r@KBhA?BRE@bA_@@l@C@h@TCHf@?ZXA\\ZCb@@CLBAf@QEf@?C`@BCb@QKrBK_@j@qAOtB_BM`@FAbB_BOpBf@SdCiAGfCnAClE|@I`FxAc@`ArBDdBjANl@nCGhBXNzBlACfBdBIxAN?|CcAAdDp@C`@H?fCOCd@b@C|Dn@Ez@tBKvC|MKn@bDE|@~A?hDhDK`BdBQlBhBKnBzAUnCdDSpCvFc@lBbFIrAjJEJfD@NnBC|A|CBhFbHVzF`FAtChCGvAbDGjAl@H`BhGh@VxAHvBtDF|@xCElBhDGhBlACn@bAG^zAKp@`BMPbAERjBGn@VE\\RCl@b@Ef@b@Gh@v@Gz@^Kn@\\GfAt@W|@vAQ^t@CHn@APrA?Pp@AZx@?XhB?t@pB@j@jA@Zn@@F^@d@z@Bl@tABl@fABfAPBnBg@Cr@NBj@G?bBiFK?f@?Dj@@TVBXv@FJ^@JC@d@\\AXl@AR\\Av@v@Kb@zAIp@pAIn@`BQ\\fAKNv@ADhAALz@CNC?NCAAdBCQzCIMhESFfCODxBMd@hAIX|@C\\jBAVtCGJ`CELvBAd@rAA@l@?KfCMMzCWFj@IVRGDv@GJt@GNXETCCZv@C@l@AVlAA^j@@Zr@@ZxBSP|@Kf@h@K\\KIbBj@W`AtBGp@bACb@l@AXIAb@LEPFCZ\\El@TIZ\\?\\j@AR~@@?n@BV~ADDz@BPb@@Ab@@Rt@BH~ANCbAHFrA@^nB?RRAb@nACFj@AElCYDXCSjCSV`@E`@bAD?hABPzBJ[jAH@d@FP\\FZHFTlAJ\\RFFH@DL@Bn@@n@^Qr@`@UT\\Kl@h@Y|Aj@g@LFCLHEZLIPZER`@GPLEFTCDTCC`@CBh@CHZC?TABf@AAN??H?BH@CI??I?@O?Cg@@?U?I[@Ci@DBa@BEUBGUBQMDSa@HQ[F[MJMIBMGD}Ak@^m@i@ZU]Ns@a@Zo@_@FEV@SXDGN@KRFQLHKXHEPDILDEFBQ@FQ?JETFOpA^Eh@NBh@FSTFMNDQADGDBGRBc@x@LE?@EF@CC@GE@CH@IJ@I@BUHDENBCD?G@@GTBILBKVDMVBILBGPBETBEH@CH@ITBKNBIHBGF@GJ@CD?CD@OT@CB@AB?AD?EL@GJ@IP@GL@CJ?CP@ANBCP@AP@AP@EL@GTBIZBCH@Qd@FWXFM^Dg@DHo@XFGO@GK?GE@EE@M@@QJ@G@@EA?E?@E??C@@EI?KKBEE?AE@CW@A[??M?@Q?@S?AOAAK?GW?CE?CG?AK??I?AM?AI?AK@AI@@G?AI?CE@CI??C??I@?K?AG@CG?EI@AE?AI?Ai@B@[A?U??G??GA?G??E?AM?@K?DOAFc@A?G??G?@C??C@GI@EC@EA@GA?GC@EE@GOBCG??G@AI@Ic@BEUBGS@ES@IYBEI@CK@CO?EOB?C?AC??C?EM@CE@IQ?MI@IE@GI?OE@G[@MM@GG@IBBEOBGC@MFBU?DY@Fa@MFMDBY?DKGBMCBGQ@CI@_@EBWY@UMBQA@m@i@BW_A@I]@Q[@MQBKG?EG@AQ@SO@Kc@@K]BG_@@GQ?O[BQ[@G[?CM?Yg@@I?@GI?KU?Q]@QM@KC?IK@CM?OU@K[BC??IN@IB?SCBWTBQ\\BOF@YHBUTDUJBa@KAA??Y?ASRAC??GKASE?GK?]{@@]_@?Og@?OO@W}@@]_@@C[@SU@Ka@@SQ@GE@GE??A?AK?CM@CE?O?@OU?KA@QK@GM?G@?GO@e@GDw@u@H_@IJIBBILDMRDc@YL_@OLOTD[@JKMBE?@_@GFWED_@WHSIDSQHQKFmATZSMDMOBSRFIF@EZDEV@ED@I?@GM@AO@MYDMI@m@OB_@[@M?@Q]?Wg@?UY@UO?SM?]_@?M@?_@m@?QK?KSAKEAOBAe@_@CIAASAAYJCQECO?AY`@COFA[`@AQDAOI?O@A]F?If@?OZAGt@?KP??\\@Md@?@n@@?N??D??J??H?@B@DH?BH@?B?AD?AJ@?F?BL??F@@H?AF??H@?D??L?EH@CP@AL?@J?AJ@?H?CD?CB@IH?CD?AJ@?@?LZ@@F??B?CH??L@?P?@\\?KdAA@j@??F?An@?Id@ASI?OKAMK?Me@?GI?GI?C??`@x@A\\VARHACb@C?v@EK\\CWl@GCv@IAb@ESZE@v@ISVESJCSZGUDEUACe@t@MUJEOAEQZIa@RMs@NUMACGSEKREQHGQZIQ?EWNKKVGUh@MO?EMUE]XIWHGW`@KMj@OGh@KSd@O[t@O]p@MWFGIlBUQFEi@IOg@RSKRGk@NUYTMq@HWGv@MMFGC\\IQf@MMj@MHh@IBt@GY`@GWf@IKp@KYn@M]dAO_@^KGp@IOXG]p@Ic@DIY@ESLEi@VIe@?Gi@LIG`@EOh@G@d@C\\`ASDj@IEjAO@lAKDxAMHdAGSb@GOPAGXCSI?o@Q@aAu@Di@w@DOaAHOs@HAoBRNg@HFg@FLw@HKQFCi@LQm@PQYJOUHHe@J?q@LMWFQ_@J@e@LKc@NE_@Lm@_@\\c@UDUB@UCBQk@?Kg@EMe@EKc@EKa@CG[CCWACQAAQAAQAEUCG]AKa@CKc@AOc@CO_@AQYASQ?QI@QC?OA@M@?QB?UF?YH?]N?_@N@c@NDc@NFa@LD_@LB]JD[LBYJ?[L@YJ@a@P@a@IDcABJwBIP_@JD_@CBk@WFOABo@RJUNDo@~@Ts@l@RMD@YCFMBBYLDiAZRsBBTk@QDKC@oA{@JiA_A@w@[?U_@?Q[?]JAg@QEo@FCm@_@Gu@EEu@SEIAAWMAe@YCu@ICw@a@ESAE{@LKa@XGOFA_AFIq@KA]EAgAw@BaA[DgADAa@Z@QF@YGBa@QB]?BMH@MhA@QG?oBwBFoBiB@cEoDIkAi@AMG?sCmEEMK?UI?S[?GI@EA?OL?w@M?Ug@?AC?Cm@?IuA@@i@?@sAB?qAHs@IJ[IDAA@a@QDq@IJi@MFU@B]ZDg@ZH]LDyAe@\\UCHYBHaBXh@SGF]IHWAF[[HQIFMMDAUBMIDGOBKIDGOBKSDU?D]]Ja@OJQOD_@JHK^D]JDQDDUEFW?HW@Fq@wAT[iAHUc@HSu@L_@[LW[JQBDOEBYs@Ji@k@N[s@Ri@_AVSi@LQYH[k@Lq@[PCI@e@q@NgAiAd@q@eBTLiBH?S??K@AM?AK@EG?EM?SS@EK@CG?AG??C?AO@Ck@??o@ABK?JaBA@E?Zs@?KE?Q~@?K`B?WF?Cm@?Ey@EM]ASWCWJCk@EI_AZMSGGgBRe@KMCiAe@Ss@GMUOEmAYU}@i@Oo@FOo@SO[SGs@b@Q]KGk@CQe@`@Oa@RMQEGi@BOSCGMQEm@KKc@HIQQE_ABQs@OOWFE]MGaASOa@PEWj@CUVGOGCg@QIg@]KYTGk@?I{@\\OUf@Em@j@K_AhAOsA|AK{A`BMe@LE}@WM_ATM_CFUeAVKo@FIw@DGu@d@Em@EEYVG_AROm@^Ko@@Iu@b@OyAd@SaBp@Qe@^I_BbAMc@VCYH?CZ?B[?pAmHTrA_JtAjAeK`Cp@{EpAJuBd@IkGhAA{BX@{AP?uABFkBDCuBAKgA?YoA@IQ?Hg@?LYAQc@As@cBAm@o@ACeA?Wu@AOkAAOiAAYgAAO}@?WkABUm@@OoA@MaA?SY@UyAHCoAFb@cAB`@g@@d@kA?b@]?LsA@VmAB\\_BBN_BFByARCa@JGe@NCs@P@iBZEoATBo@JFiALAeALWg@L@gAPCyARA}APQmAPk@o@RNu@Jb@oANNoBPJiAL@wBR@qBXHuBR?cDXReBNA}ANLwANVaBP`@cBREgALSuANGy@JPaBNXsALS]DEs@D@gBNHcCTJmBJL{@FGqAHWa@FOsAJD_ADF_@Da@u@HIeAJBoAJ`@qBNb@gAJv@eALd@}AJTu@Fb@aAB^q@@f@i@?Ty@@L}@@Cw@?S}@@YgC?QmC?]w@?[??qAH@Iy@@BS?NCAr@]?bAcA?`B}B?fAiA?fAiBAl@cBAC}B@AaC?n@yGATyCAX{CCJuAACqAAN_@?Go@?VM?NE?W}@?_@iB@OB?Sk@@QcA@YeA@K_@?",
+    points: [
+      [54.523546, -3.147192, "Start - Scafell Hotel", "Right over Hazel Bank bridge, then right along the walled track to Stonethwaite bridge."],
+      [54.504506, -3.156341, "Rottenstone Gill", "Leave Combe Gill and climb the gill towards Bessyboot."],
+      [54.502987, -3.147097, "CP1 Bessyboot", "Checkpoint 1. Back south to Tarn at Leaves."],
+      [54.49924, -3.148291, "Glaramara traverse", "Slow rising traverse on the Langstrath side. Do not get drawn up to the Glaramara ridge."],
+      [54.470713, -3.176008, "Swap to Grains Gill side", "Past High House Tarn, traverse under Allen Crags on the Grains Gill (west) side."],
+      [54.464834, -3.180973, "CP2 Esk Hause shelter", "Checkpoint 2, the shelter. Many paths meet here. Take the main path by Calf Cove."],
+      [54.454249, -3.21162, "CP3 Scafell Pike", "Checkpoint 3. Return to Broad Crag col for the mapped line. The faster scree run is not in this file."],
+      [54.456266, -3.208943, "Broad Crag col - turn L", "Leave the ridge and drop left to the Corridor Route."],
+      [54.475356, -3.206296, "CP4 Styhead stretcher box", "Checkpoint 4. Race cut-off 2:20 pm."],
+      [54.482134, -3.219207, "CP5 Great Gable", "Checkpoint 5. Descend north-east to Windy Gap."],
+      [54.484153, -3.2144, "Windy Gap - bypass R", "Contour the EAST flank of Green Gable. Unmapped line drawn from terrain data. In clag go over the top instead."],
+      [54.487652, -3.212646, "Rejoin Green Gable path", "Do not drift right on to the Base Brown ridge."],
+      [54.511129, -3.198365, "CP6 Honister Hause", "Checkpoint 6. Race cut-off 3:30 pm. Follow the fence up Dale Head."],
+      [54.527246, -3.202128, "CP7 Dale Head", "Checkpoint 7. Descend south-east, passing south of Dalehead Tarn."],
+      [54.527562, -3.184643, "Rigg Head quarries", "Down through the quarries. The wall crossing at the foot is compulsory."],
+      [54.525631, -3.157587, "Stepping stones", "Cross the Derwent, then the lane to Rosthwaite."],
+      [54.523547, -3.147187, "Finish - Rosthwaite", "Finish."]
+    ] },
+  { name: "Wasdale", track: "cqjkId}{RwCGmDMCsAA?E?PEAVC?`@CAJE?FA?d@M?HE?NK?v@KGv@JGv@^GVAANUCFE?FDANFAFF?DB?LBAZICdA\\GR@A`@METDC\\ZELDALCARQERCCZBE~@EMbADORACNFCVPGR?CPGCJECLBABDAVTC|@^KzBx@Ql@DG^IEFGABB?HDABT?LRAZLABD?DR?Zh@Cx@bAEZPEFLAHLALXEJJAp@VI`@j@Cj@RENB?RECN??NFAJHAfAhAMVRCPHC^f@EJD?TCCP?AXXCv@l@ENPAr@jAGLTABH?@RAH?AJDALLCDVCRFEJECHDAFj@EFJAHBAh@HGJHADCAPCCNBAVIEJ@AHJAZfAIXPEPBARCCRDCz@f@Kd@PGTTELTAFVCd@bEWBl@EAt@IBn@GAd@EAJA?x@ICl@INXEDNCD^GBNALJELHEHJC@VEFpAQHXEFd@GFt@KPbAORfAQJ\\ELJELXGX^Kd@rAWBHARr@K^d@Kb@^KR\\EN`@ELh@Gl@nAOl@hAOj@x@Od@f@Mv@n@Q^PKXHGj@\\Oj@v@Sj@f@MPDEZAGFBAXh@EHF?XHC@h@CNd@A@pA?Bx@AFjCGDfACLr@ETj@GZf@E^x@Ef@fAG^hAGNl@CXl@Cl@j@CZ^CTn@E`@z@GZt@GRf@AXp@EJf@APZ?Nh@AVn@ATf@?NTALB?J@?\\PART?PH?ZF?VB?J??D@?AH?CR?Ih@@E^?C\\?@b@@BV@P~@@Rd@BNv@@?f@?RbA@Rx@@Vf@AHfA?zA~JCVjABdBrERT`@@d@ZBPt@Dh@pEL@lABBj@?BF?JN?P`@?LT?LdA@ZjBHNb@B`@h@BtA|CPTr@B`@f@HJ^Bb@bALNLDt@xARp@lBRb@`AHvChGNp@p@Dh@x@Bl@j@DLX@p@pBJ\\h@Bh@d@Bz@zADf@`A@Pb@@f@l@@Nh@@\\p@AVv@?h@`BCb@`AC^^?r@x@?Tf@@t@hC?~@|BGv@bCKj@pBUBDAFTC@j@GT^An@bACJf@?VjABb@f@?h@^?VJ?hARGz@d@GVPCDJAZ@CVHCd@VA^\\ARX?JXABF?XV?XNA`@PAb@V@PV?FB?CN@FJ?JV?HL@?R@Ab@B?`@BJ\\BNX@VJBVHBPN@LBBjA~ARf@l@JLL@HH@\\^BjApAXBN@DLBHVDDTDPd@FR^Fr@h@PJLDF^DLzARThDf@\\hIz@?h@FE`C\\Kn@JQp@Lc@hCd@k@lBb@GxAXCPDO\\Lg@|@ZKf@JEx@PBj@JAB@?HB@D@EJBG?@AB@GA@AFBKHBCHBEPBI?BGABCF@BF@I\\HCZFQCHENDMLFEJBILDALBEFBAXFITDWDHIDDENBQNFMKFIBBALB@RBCLB?XDG@B?d@H@J@EFBEGBGDBEA@?HBEE@@LBM@DK?DEBB?J@K?D?NB?JBO?DCPB?TD?H@M@DKDBIFB@LBG?@iAJR]ADc@KFKC@y@c@H]IDWADODBQHBO@@WOB}@}@Hk@EBIG?EM@MG?AE?a@k@@]G?MG?QnA@UdA@ET@w@dBBc@h@Au@f@@i@n@?i@f@?GJ?GB?Mc@AIS?sAT@cArABeAhCA[~AEWjBG{ArBKDN?BJAqA~AGM~@?Kj@@a@t@BCr@@n@pFLCH@KX@[r@Bg@fAB]r@@Yb@?[P@c@b@?QXAq@dAAKB?UK?SKAO??IL?EX?YvB?q@hDBUv@?Oh@?SQ?cAmAAS]AQk@?Kg@?e@sAE[y@Ci@iEEOoA?Se@AI_@??}A@?eB@]k@?]U?Um@?YuA?m@qA?KI?SOAKe@?OS?KO?AQ?Aa@?Ka@?eBiBA{@{@@kAu@@MI?qA}@@a@K?g@OAsA}A@kAeC?k@m@?a@cACKQ?So@A[kA?WuA?yBY?cDXCaCYE}DX?{AJCeABAC???S??U??E?YFAKI?Oa@?k@Y?IQASa@?Iy@AMS?OK?YIAkAYIWIAoBIQe@LGs@CISWEq@CIUOESAE[SIQAEODEGTEIVCW@GEDC_@SKQHEG^EA\\E?VCMNEMd@Gk@t@Om@nASk@hBMOFA[LCGBASTCODCUEEKKAMOCKIAIAAu@FGc@AEWMEyEw@e@UUAQBAAB??L?@HAEn@CSn@KGAAOSEIMCaAF]u@\\[M@G[GIyAs@c@I?Aw@JS_@LKMHCa@b@OoAh@YgAx@WuA`@W}AASo@KIY?C{AdAQWHCq@f@Gw@p@Ec@ZGmAlAMI?Ag@TGKJAS^CIRAq@FIIJAOGCo@EI_@BE{Ab@UcAtBUc@RISZGYPGo@n@Os@^SWRIWTK[^M_@x@OkBx@m@m@^Qc@ZK{@h@QK@Cc@LK_ALQaAb@Mo@JKyBOUaA?MeAEKmAOKmABKmBEScAIMkAYMc@QC]@Ec@ACSBCc@ECa@MCIHAW?Ac@BAi@DC_@LCYBAYFA[A?aAE?c@JAMK?AO?DY?Bo@ACn@@EX?KY@KO?k@}@Be@gAFiAsDNYyAFOa@Bm@kAV_AmCn@w@uAb@YYNg@URc@CN{@]TaAURuABVg@JJs@BLi@NFc@@F[JDgABNe@LHS@Ba@MD]CDqEuANc@??SC?i@UAgAaAE_@OCOGCsAcAKWSAc@g@CeAaACsBmCKsAkAKaAoAKm@i@C_@e@A[W?e@WCw@i@CSIAWC?iA[Ae@CA{@_@?U[A_@_@?YLA}@c@CMMAgCqFE{AeDMmAiDIO]?mDcE?gCgCIkAoACIQ?CS?]}@A_AyAGyCcEIyAwAAQM@_@]?GI?IM?e@mBEMe@CSaAGc@aCUUaAMQwAMC]CIsHi@BgFWFgBCGiC?Mm@@mA}DIcBmDI[u@AQk@Am@oBCoCkG_@uA{DOO]Ce@y@ImBcE]qAaE_@Um@G}@wAWWYIm@e@Kw@e@O[QAGMAESA?U?Kd@CKb@CWJCYBEWHCqAZOi@^Ge@GA]MAi@KAqAo@AUA?iAu@?u@q@Ds@c@D][B[MBUA@CI@[_@@]k@Bu@gBCi@mAIQg@?I_@AC[?AgCIAa@AOgAGIc@AQqBCCiB@@}A@XqBJ?}BLBs@DE}ADYcB?GW?o@aANsA_BRg@cAFKO@GY?Ug@BEA?c@u@Eg@i@O[c@KCKCEEAAICC[IK_@KU[M[EOMGEOMGW_@MSEIECAAMCEe@CISCIIAQSEEKAMGCSUGAUC?UCI_@GAMAOSGMACGEAGMCAQACIACEAMACEYCIQC?SCIIAWQESYCIKAGSAOICOOAIW?EQ?a@c@CWg@?MY?e@i@?Q_@??K?BI?FM@B]?P[@DU@L_@@TYD\\k@HNiALJ_ALTaANB_@D?]Bb@mAJViCJ^yCJTkBHLaCDJyCNDuAJ`@oATC}@LVmALHQBEg@BHo@F_@uBHG}AHGuBNNqBBRaB@`@aBF^{A@`@_B?d@qA?Re@?Ri@@TG@f@i@DdAmCPNe@BJi@@Ns@BFU@f@wAFDa@@C_@BHM?Gs@BBG@Ag@@Ba@BD[@A{@BBUBCs@HGe@FAO@EQBAOBS_@H@[FJCBIYFHODWi@JA]DKWDX_@JS[FTMFPEBDe@FHYB[{@LO_@FAM@IEBFQBOq@F@UDD_@DCUD@YBG_@FGGBA]D@S?CO?Q[?ES?GC?EM?AM?AE?CW?@}A@H}A?Bc@@Ac@B@e@@Lk@BFsAHBo@DRsAHRG@H[?Hk@@?oABCw@B@o@@Do@BLwABD_A@J{@BhBwGTPe@?`@o@Ap@e@@P]@Ps@@\\}@D`@wBHr@uB@Gc@?AI?ES@]a@@D_A@C_@?BYBBM@?OBEI@?U@BOBHWBPSDXo@DR@BHK?DWBDs@DH{@JFsANHOBCu@HKu@H?a@DJq@FA[?[_@BIM@CO?Ci@@?i@EFaAEFqCK?eBEJeDIFcAGAeBKF}BEJ{ACRaBEXwCKD}@CRuA?BY@?y@@Bc@?d@mEGDgACToB?TwA@@iA?F]A\\_A?L{@Ct@{CMb@cAGX}@Cz@yAE`@qACN[Ax@cA?P]?^oA@bAqBCT]E`@a@IPWCTBE\\GCJGADU?Ro@ER]CfAq@WTUGR]I~@qBa@^a@Ej@}@IVm@APm@ALE?RC?b@S@HM?Hc@@D~@?LnAADbAADj@BHe@@\\aABr@}A?l@y@?d@a@CD]??Q?Aa@EB[AAc@CUg@Gi@aAKCUA]q@Iq@qAWSm@MWk@EOEAIMAUOCV_@IZe@O?eAQ`@u@Qd@EQFCA^SORiAWf@?Sp@O]J_AUt@e@Wh@m@Q@A?NSKVKONc@MPOKD_@KHi@QVWOXYSJ_@KRa@OHk@MFKEBGADECBEA@OEFKEDWCZ}@GF_@EDo@EHIBAO@FI@FG@DM@FG@DM@@S@Kq@FMgAJFQ@Be@DEg@FBm@H@]DIWFBSB]aANAe@FNi@F?WBFIBh@MDd@?F^[DHB@FIBJC@LFDJI@H@BNIBH@BLSBN]F@O@LIBCOB?M@DI@DI@^_@JPc@HJa@FLSFJ[DFSBB]DFWDNODXa@JCu@JIi@JLk@HHg@JF?DB]FLGF@g@J@IBBE@ZAJTGHHEDNOFRKHVCHJSFf@SNRHFT?FPGFBw@JDu@JJCBJCD\\q@NDODJSDHQDFYFJKFDOB@YFJ]J@MBLMDHSFHEBLCBT[FF@@BHBHJBFA@F@@BI@FOBHODBQBFE@F?BDI@HEBJ?BD?@HKDFOBFGBHAB@E@?K@HABDDB@L@@?@J@BZGJVGHRSFL?BP[HF?@F@@HCBJG@\\q@JFC@T@DNCBDA@BE@FE@FOBFG@JCBFK@JKB?K@AS@?WBHIBHQ@@OB?S@@]D@YBJQ@J[@J]@BO?Cg@@Bc@@SI?OK?MK@Me@?GI?GI?C??B??FH?FHALd@?LJANJ?RH?He@?@o@@?G@Ak@@JeA@A]A?QA?M?BI??C?AG?M[A?A?@KABE?HI?BCABE??IA@K?AK?@MABQADIA?M??EA?I?@G?AIA?G?CMA?G?@K?@E??CACI?EI?AC??I??KA?E??O?Ao@ALe@A?]@JQ?Fu@@N[?Hg@?CQA@O?Cc@A?m@CB[?F]CE]CEu@E?I?GKA?_@CCgAGB[ACQAAaAEJa@CDe@CRc@E\\s@IR[EPKEFQCPGCNIEP]ENWERWEBYCP[EHOCHQANOCJSCH[AJGCJa@Cb@SGTQEJECLKAHOCFOCPOAFUCJCAHOA@[ADYCFSAFI?POAJGAFM?JGALO?FOADOA?Q?RWCPSANQAVYCLQADK?@I?B[AAQ?E[AH@AHN?FH?DF?DG??G?BI?FGAFQ?B[A@O?HOARGAJQAf@w@Cf@{@ENQ?DGA@C?BE?Nm@EJ[CHUALYCNa@CXa@CR]CNUAF[AHU?DI?LK?NQ@NO?LM?NG?j@a@BPI?NK@\\c@?R]?HO?b@OA^MA^UALC?F@AFA?RUA@IADG?FCABC?FQAJYAJm@CTi@Eb@u@K`@{@KJ{@EJOAD_@AAWCJm@CJi@ALo@AJa@APWAP_@CNQAHWAD[CB[AEQA@Q?AWADWACg@CKg@ABUAJ_@CPs@Gb@u@Gn@s@IPe@CJq@EHq@APe@Cd@g@EC[AEE??OA@K?HSALg@CRq@En@u@IH{@EFi@C?EADK?NUCLYAK_@CYw@GUWCEk@E?g@E?f@DDj@DTVBXv@FJ^?JC?XR?JH@LV?FPABB?R\\CZXEZ\\Cb@zAIp@pAMJXEb@fAK\\fAENv@ADhACLz@CNC?NCAAdBEQzCKMhES?|@EFhAIDxBODLA^z@AX|@C\\jBCJdBCJn@AHx@C@fAAHfA@Bn@?Tj@ANf@C@l@ECr@EGrAKCn@GEl@GC|@KDH?@`@G?NA?TC@LAJ@CLAAIDACL??N?FFALB?D\\AFJ?FLATCAFH?Rl@A@l@?VlAC^j@AZr@CZxBSB^EL\\EX\\GLJCLACNIEbBj@U`AtBAp@bACVPCJZAXICPLCP?AFDAH@APNCHLAPDALH?LD?Z\\@\\j@?JZ@Fb@@?n@BV~ADDz@BLTBBL?Ab@BRt@HH~ALCbA?FrAAHx@ATt@CRRCb@nAKFj@GElCUDXAMvAEEr@@V`@B`@bAD?hAFBr@BHl@DBXD[jAP@d@DP\\FZH@FP@Lz@BBD?P?AFLCFHCDLEBn@Kn@^Ur@`@WT\\Kl@h@S|Aj@c@LFCLHCZLIPZER`@CPLCFTADTAC`@ABh@?HZ??TABf@?AN??H?BH?AP@CJ@GH?GD@E??GE@IA@GD?GF@IN@GV@CR@AR@CN?CB@EF?@H@@P?Cb@BBl@B?V@AL?M`@BKZ@C|@DEd@@Of@BQf@BATB?N@KZBALBA`@BBb@D?XBAVBGPBEH@GXDA\\BGRDKLBEL@EH@CH@KZBMx@HEXBEJ@CXDA\\DMd@HKjAP?`@FGJB_@VJSVHELBKPBIRBGd@F@XBCB?A?@MEBUODQMBUIDWe@DOa@HOg@JCSDGEBIBDY\\LYTJOJDa@`@LYXJe@PNKZFMJDILBIH?GA?IL@MH?MC@CD?I@?AT@CH?MFBMNDOp@JEZDB`AJEVD?T@FPB]j@HUr@F[dAHGr@DM^BGj@DS`AFUrALMv@Fm@`BHYjAB]bACKZAGb@ABp@??b@@Jb@BPp@@HX@Rf@@Nj@@F`@?Br@@Fj@@HfA@@~@BB~@BDb@@FhABCn@BKfBF@X@Ap@F?v@DI|@H?\\BHb@BDTB?l@DK`BHK|AHB|@D?pAFCd@D@r@@OfAB[|BDM|@BUbBFMxADAP@@N@DT@A`@BAb@@GH@Cn@DIf@D?d@H?f@FH`AN@vAPJhALGx@JFf@DHpBP@bA@DtA@NrAF\\bCRHfAJFtBRH`BPB|@LPp@NDPFDJBNHFAFBCNBELDAD@BD@DFBJNFD@@FJDBF@DFBDLDDFBDB@DHBHHDNBD@HBCLB?RBFFBHBD@RB?NBFZH^f@RNLHLHFPCHHPF`@pA^Tn@RD^HX^LTl@NxAjDV@JB@D@B?@BD@PTJDLBHFDT~@TT|@LBPBBD@DB@RRFNFDLTDTPFDNBJZFFVBLLDf@bAVVXJFHBJRDHPDFDBDHBBD@BFB@ZD?F@z@nBd@ZfARTdBXPb@Jx@`Df@b@~BZA~@LDdBPJnD\\NvBLPzAJHP@JHBLNB@D?BZBBZBEd@B@xAHQdAFKfAFUx@Fo@dBHAN@Mf@BQR@M\\@[pADShABGd@?QfB@",
+    points: [
+      [54.454099, -3.261149, "Start - Brackenclose", "Field east of the NT campsite. Up to the Burnmoor track, then Illgill Head."],
+      [54.432799, -3.283045, "Illgill Head", "Fast grassy running along the top of the Screes."],
+      [54.420098, -3.308673, "CP1 Whin Rigg", "Checkpoint 1, closes 12:00. Descent steepens towards the valley floor."],
+      [54.439042, -3.322126, "CP2 Greendale bridge", "Checkpoint 2, drinks. On race day follow the flags across the valley, not this line."],
+      [54.463676, -3.328425, "CP3 Seatallan", "Checkpoint 3, closes 13:25. Drop into Pots of Ashness. Very hard to follow in mist, have a bearing ready."],
+      [54.474269, -3.320622, "Pots of Ashness", "Head for the col between Red Pike and Scoat Fell."],
+      [54.487885, -3.29611, "Red Pike - Scoat col", "Run round the edge of Scoat Fell, then Wind Gap and up to Pillar."],
+      [54.497405, -3.281159, "CP4 Pillar", "Checkpoint 4, closes 14:25. Check your bearing off the top, people often leave on the wrong line."],
+      [54.491692, -3.249645, "Black Sail", "Contour the north side of Kirk Fell. Downhill at first, then rising to Beck Head."],
+      [54.485095, -3.228144, "Beck Head", "Up the north-west ridge of Gable."],
+      [54.482134, -3.219207, "CP5 Great Gable", "Checkpoint 5, closes 15:30. Main path down to Styhead."],
+      [54.475356, -3.206295, "Styhead", "Stretcher box. Good path past Sprinkling Tarn."],
+      [54.464834, -3.180973, "CP6 Esk Hause shelter", "Checkpoint 6. Go all the way to the crossed walls shelter, do not cut the corner."],
+      [54.454249, -3.21162, "CP7 Scafell Pike", "Checkpoint 7. North-west to Lingmell col. Not Mickledore."],
+      [54.458482, -3.219093, "Lingmell col", "Contour under the Lingmell summit rocks, then the wide grassy path to the Nose."],
+      [54.457398, -3.246247, "CP8 Lingmell Nose wall", "Checkpoint 8, the stile. Steep grass to the finish."],
+      [54.455272, -3.259675, "Finish", "Finish field."]
+    ] }
+];
+
+const $ = id => document.getElementById(id);
+const mem = {};
+const store = {   /* falls back to memory where the browser blocks storage */
+  get(k){ try { return localStorage.getItem('flyover.' + k) ?? mem[k] ?? null; } catch { return mem[k] ?? null; } },
+  set(k, v){ if (v == null) delete mem[k]; else mem[k] = v; try { v == null ? localStorage.removeItem('flyover.' + k) : localStorage.setItem('flyover.' + k, v); } catch {} }
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const RAD = Math.PI / 180;
+
+function unpack(s){
+  const out = []; let i = 0; const c = [0, 0, 0];
+  while (i < s.length){
+    for (let k = 0; k < 3; k++){
+      let v = 0, sh = 0, b;
+      do { b = s.charCodeAt(i++) - 63; v |= (b & 31) << sh; sh += 5; } while (b >= 32);
+      c[k] += v & 1 ? ~(v >> 1) : v >> 1;
+    }
+    out.push([c[0] / 1e5, c[1] / 1e5, c[2]]);
+  }
+  return out;
+}
+
+/* ---------- route geometry: even spacing, smoothing, camera path ---------- */
+function gauss(a, sd){
+  const r = Math.ceil(sd * 3), w = [], n = a.length, out = new Float64Array(n);
+  for (let k = -r; k <= r; k++) w.push(Math.exp(-(k * k) / (2 * sd * sd)));
+  for (let i = 0; i < n; i++){
+    let t = 0, q = 0;
+    for (let k = -r; k <= r; k++){ const j = clamp(i + k, 0, n - 1); t += a[j] * w[k + r]; q += w[k + r]; }
+    out[i] = t / q;
+  }
+  return out;
+}
+
+const VIEWS = {
+  Close: { back: 650, up: 260 },
+  Wide:  { back: 1700, up: 850 },
+  Above: { back: 350, up: 1500 }
+};
+
+class Route {
+  constructor(name, pts, points){
+    this.name = name; this.pts = pts; this.cams = {};
+    const la0 = pts.reduce((t, p) => t + p[0], 0) / pts.length, lo0 = pts.reduce((t, p) => t + p[1], 0) / pts.length;
+    const kx = 111320 * Math.cos(la0 * RAD), ky = 111195;
+    this.toXY = (la, lo) => [(lo - lo0) * kx, (la - la0) * ky];
+    this.toLL = (x, y) => [la0 + y / ky, lo0 + x / kx];
+    const xy = pts.map(p => this.toXY(p[0], p[1])), cum = [0];
+    for (let i = 1; i < xy.length; i++) cum.push(cum[i - 1] + Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]));
+    this.len = cum[cum.length - 1];
+    const n = this.n = clamp(Math.round(this.len / 20), 20, 5000) + 1, st = this.step = this.len / (n - 1);
+    const X = this.X = new Float64Array(n), Y = this.Y = new Float64Array(n), Z = this.Z = new Float64Array(n);
+    for (let i = 0, j = 1; i < n; i++){
+      const s = i * st; while (j < cum.length - 1 && cum[j] < s) j++;
+      const t = clamp((s - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1), 0, 1);
+      X[i] = lerp(xy[j - 1][0], xy[j][0], t); Y[i] = lerp(xy[j - 1][1], xy[j][1], t); Z[i] = lerp(pts[j - 1][2], pts[j][2], t);
+    }
+    /* climb so far, ignoring wobbles under 8 m */
+    const turn = [0]; let dir = 0, best = 0;
+    for (let i = 1; i < n; i++){
+      if (dir >= 0 && Z[i] > Z[best]){ best = i; dir = 1; }
+      else if (dir <= 0 && Z[i] < Z[best]){ best = i; dir = -1; }
+      else if (Math.abs(Z[i] - Z[best]) >= 8){ turn.push(best); best = i; dir = -dir; }
+    }
+    turn.push(best, n - 1);
+    this.climb = new Float64Array(n);
+    for (let q = 1, sum = 0; q < turn.length; q++){
+      const a = turn[q - 1], b = turn[q]; let top = 0;
+      for (let i = a + 1; i <= b; i++){ if (Z[b] > Z[a]) top = Math.max(top, Z[i] - Z[a]); this.climb[i] = sum + top; }
+      sum += top;
+    }
+    /* named points: nearest place on the line, kept in order */
+    let from = 0;
+    this.points = (points || []).map(p => {
+      const [x, y] = this.toXY(p[0], p[1]); let best = 1e12, at = from;
+      for (let i = from; i < n; i++){
+        const d = Math.hypot(X[i] - x, Y[i] - y);
+        if (d < best - 1){ best = d; at = i; }
+        if (best < 40 && (i - at) * st > 400) break;   /* first pass, not a later return */
+      }
+      if (best > 300) return null;
+      from = at;
+      return { lat: p[0], lon: p[1], name: p[2], note: p[3] || '', s: at * st };
+    }).filter(Boolean);
+    this.zmin = Math.min(...Z); this.zmax = Math.max(...Z);
+    const xs = [Math.min(...X), Math.max(...X)], ys = [Math.min(...Y), Math.max(...Y)];
+    const R = Math.max(xs[1] - xs[0], ys[1] - ys[0], 1500), cx = (xs[0] + xs[1]) / 2, cy = (ys[0] + ys[1]) / 2;
+    this.box = { R, cx, cy };
+  }
+  overview(aspect){                                   /* stand further back in a tall, narrow window */
+    const { R, cx, cy } = this.box, k = R * Math.max(1.02, 1.12 / aspect);
+    return { fx: cx, fy: cy - k * 1.1, fz: this.zmax + k * 1.15, tx: cx, ty: cy + R * .07, tz: this.zmin };
+  }
+  at(a, s){ const q = clamp(s / this.step, 0, this.n - 1.000001), i = Math.floor(q); return lerp(a[i], a[i + 1], q - i); }
+  camera(view, s){
+    const c = this.cams[view] || (this.cams[view] = this.plan(VIEWS[view]));
+    const f = a => this.at(a, s);
+    return { fx: f(c.fx), fy: f(c.fy), fz: f(c.fz), tx: f(c.tx), ty: f(c.ty), tz: f(c.tz) };
+  }
+  plan(v){
+    const n = this.n, k = 20 / this.step, sm = (a, m) => gauss(a, Math.max(.5, m / 20 * k));
+    const tx = sm(this.X, 100), ty = sm(this.Y, 100), tz = sm(this.Z, 80);
+    const px = sm(this.X, 260), py = sm(this.Y, 260), j = Math.max(1, Math.round(6 * k));
+    let ux = new Float64Array(n), uy = new Float64Array(n);
+    for (let i = 0; i < n; i++){ const a = Math.max(0, i - j), b = Math.min(n - 1, i + j); ux[i] = px[b] - px[a]; uy[i] = py[b] - py[a]; }
+    let h = new Float64Array(n), prev = 0;
+    for (let i = 0; i < n; i++){
+      let a = Math.atan2(ux[i], uy[i]);
+      if (i) a = prev + Math.atan2(Math.sin(a - prev), Math.cos(a - prev));
+      h[i] = prev = a;
+    }
+    h = sm(h, 260);                                   /* slow pans, even where the route doubles back */
+    const fx = new Float64Array(n), fy = new Float64Array(n), raw = new Float64Array(n);
+    for (let i = 0; i < n; i++){
+      fx[i] = tx[i] - Math.sin(h[i]) * v.back; fy[i] = ty[i] - Math.cos(h[i]) * v.back;
+      let top = -1e9;                                 /* highest known ground near the camera */
+      for (let q = 0; q < n; q += 2) if (Math.abs(this.X[q] - fx[i]) < 400 && Math.abs(this.Y[q] - fy[i]) < 400 && this.Z[q] > top) top = this.Z[q];
+      raw[i] = Math.max(tz[i] + v.up, top + 150);
+    }
+    const w = Math.round(12 * k), dil = raw.map((_, i) => { let m = -1e9; for (let q = Math.max(0, i - w); q <= Math.min(n - 1, i + w); q++) if (raw[q] > m) m = raw[q]; return m; });
+    return { fx, fy, fz: sm(dil, 160), tx, ty, tz };
+  }
+}
+
+function parseGPX(text, fallback){
+  const d = new DOMParser().parseFromString(text, 'application/xml');
+  if (d.querySelector('parsererror')) throw Error("That file isn't readable GPX.");
+  const all = t => [...d.getElementsByTagNameNS('*', t)], kid = (e, t) => [...e.children].find(c => c.localName === t)?.textContent.trim();
+  let el = all('trkpt'); if (!el.length) el = all('rtept');
+  const num = (e, a) => parseFloat(e.getAttribute(a));
+  let pts = el.map(e => [num(e, 'lat'), num(e, 'lon'), parseFloat(kid(e, 'ele'))]).filter(p => isFinite(p[0]) && isFinite(p[1]));
+  if (pts.length < 2) throw Error('No track found in that GPX.');
+  if (!pts.some(p => isFinite(p[2]))) throw Error('That GPX has no heights in it, so I can\'t plan a safe camera. Export it with elevation.');
+  let z = pts.find(p => isFinite(p[2]))[2]; pts = pts.map(p => [p[0], p[1], z = isFinite(p[2]) ? p[2] : z]);
+  const trk = all('trk')[0], name = (trk && kid(trk, 'name')) || fallback;
+  return new Route(name, pts, all('wpt').map(w => [num(w, 'lat'), num(w, 'lon'), kid(w, 'name') || 'Point', kid(w, 'desc')]));
+}
+
+const BLOCKED = 'The map is being blocked here, which happens when this page is opened in a preview or as a saved file. Open it from its web address instead.';
+
+/* ---------- map source 1: free satellite over open terrain (MapLibre) ---------- */
+async function freeMap(box){
+  if (!window.maplibregl) throw Error(BLOCKED);
+  const map = new maplibregl.Map({
+    container: box, maxPitch: 85, attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
+    center: [-3.2, 54.47], zoom: 11, centerClampedToGround: false,
+    style: { version: 8,
+      sources: {
+        sat: { type: 'raster', tileSize: 256, maxzoom: 18, attribution: 'Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] },
+        dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Terrain: Tilezen, Environment Agency, SRTM',
+          tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] }
+      },
+      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#66735f' } }, { id: 'sat', type: 'raster', source: 'sat' }],
+      terrain: { source: 'dem', exaggeration: 1 },
+      sky: { 'sky-color': '#6fa3cf', 'horizon-color': '#dbe6ec', 'fog-color': '#d3dee3', 'sky-horizon-blend': .7, 'horizon-fog-blend': .7, 'fog-ground-blend': .75 }
+    }
+  });
+  await new Promise((ok, no) => { map.once('style.load', ok); setTimeout(() => no(Error("The map didn't start. This browser may not support 3D graphics.")), 20000); });
+  let route, me, pins = [], lift = 0, bad = 0, good = false;
+  map.on('data', e => { if (e.sourceId === 'sat' && e.tile?.state === 'loaded' && !good){ good = true; if ($('msg').textContent === BLOCKED) say(''); } });
+  map.on('error', e => { if (e.sourceId === 'sat' && ++bad >= 3 && !good) say(BLOCKED, 0); });
+  map.on('idle', () => { for (const m of me ? [...pins, me] : pins) m.setLngLat(m.getLngLat()); });
+  return {
+    label: 'satellite',
+    setRoute(r){
+      route = r; pins.forEach(p => p.remove()); me?.remove();
+      for (const l of ['done', 'case']) if (map.getLayer(l)) map.removeLayer(l);
+      if (map.getSource('rt')) map.removeSource('rt');
+      map.addSource('rt', { type: 'geojson', lineMetrics: true, data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: r.pts.map(p => [p[1], p[0]]) } } });
+      const round = { 'line-cap': 'round', 'line-join': 'round' };
+      map.addLayer({ id: 'case', type: 'line', source: 'rt', layout: round, paint: { 'line-color': '#16211c', 'line-width': 8 } });
+      map.addLayer({ id: 'done', type: 'line', source: 'rt', layout: round, paint: { 'line-width': 5, 'line-gradient': ['step', ['line-progress'], '#ffffff', 1, '#ffffff'] } });
+      pins = r.points.map(p => {
+        const e = document.createElement('div'), b = document.createElement('b'); e.className = 'pin'; b.textContent = p.name; e.append(b);
+        const m = new maplibregl.Marker({ element: e, opacityWhenCovered: '0' }).setLngLat([p.lon, p.lat]).addTo(map); m.s = p.s; return m;
+      });
+      const d = document.createElement('div'); d.className = 'me';
+      me = new maplibregl.Marker({ element: d, opacityWhenCovered: '0.35' }).setLngLat([r.pts[0][1], r.pts[0][0]]).addTo(map);
+    },
+    camera(c){
+      const [fa, fo] = route.toLL(c.fx, c.fy), [ta, to] = route.toLL(c.tx, c.ty), from = new maplibregl.LngLat(fo, fa);
+      const g = map.terrain ? map.terrain.getElevationForLngLatZoom(from, 13) : 0, want = Math.max(0, (g || 0) + 90 - c.fz);
+      lift += (want - lift) * (want > lift ? .3 : .04);      /* real ground under the camera wins */
+      map.jumpTo(map.calculateCameraOptionsFromTo(from, c.fz + lift, new maplibregl.LngLat(to, ta), c.tz));
+    },
+    runner(la, lo){ me.setLngLat([lo, la]); },
+    progress(s, far){
+      const p = clamp(s / route.len, 0, 1);
+      map.setPaintProperty('done', 'line-gradient', p <= 0 ? ['step', ['line-progress'], '#ffffff', 1, '#ffffff'] : ['step', ['line-progress'], '#ff2e88', p, '#ffffff']);
+      pins.forEach(m => m.getElement().classList.toggle('near', !far && m.s - s < 2500 && s - m.s < 400));
+    },
+    destroy(){ map.remove(); }
+  };
+}
+
+/* ---------- map source 2: Google 3D Maps (needs a key) ---------- */
+let gLoad;
+function loadGoogle(key){
+  return gLoad || (gLoad = new Promise((ok, no) => {
+    const fail = m => { gLoad = null; no(Error(m)); };
+    window.gm_authFailure = () => { const m = "Google rejected that key. Check you copied all of it. A demo key also stops for the day after 100 map loads."; fail(m); window.dispatchEvent(new CustomEvent('gfail', { detail: m })); };
+    window.__gready = ok;
+    const s = document.createElement('script'); s.async = true;
+    s.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({ key, v: 'weekly', loading: 'async', callback: '__gready' });
+    s.onerror = () => fail(BLOCKED + " Google hadn't checked your key yet.");
+    document.head.append(s); setTimeout(() => fail('Google Maps took too long to load.'), 20000);
+  }));
+}
+async function googleMap(box, key){
+  await loadGoogle(key);
+  const lib = await google.maps.importLibrary('maps3d');
+  if (!lib.Map3DElement) throw Error("This Google key loaded, but 3D Maps isn't available for it.");
+  let map, route, me, done, bits = [];
+  const view = c => {
+    const [fa, fo] = route.toLL(c.fx, c.fy), [ta, to] = route.toLL(c.tx, c.ty), dx = c.tx - c.fx, dy = c.ty - c.fy, flat = Math.hypot(dx, dy), dz = c.fz - c.tz;
+    return { center: { lat: ta, lng: to, altitude: c.tz }, range: Math.hypot(flat, dz), tilt: Math.atan2(flat, dz) / RAD, heading: (Math.atan2(dx, dy) / RAD + 360) % 360 };
+  };
+  const line = (path, color, w) => {
+    const l = new lib.Polyline3DElement({ strokeColor: color, strokeWidth: w, altitudeMode: 'CLAMP_TO_GROUND', drawsOccludedSegments: false });
+    setPath(l, path); map.append(l); bits.push(l); return l;
+  };
+  const setPath = (l, p) => { if ('path' in l) l.path = p; else l.coordinates = p; };
+  const mark = o => { if (!lib.Marker3DElement) return null; const m = new lib.Marker3DElement(o); map.append(m); bits.push(m); return m; };
+  return {
+    label: 'google',
+    setRoute(r){
+      route = r; bits.forEach(b => b.remove()); bits = [];
+      const v = view(r.overview(box.clientWidth / (box.clientHeight || 1)));
+      if (!map){
+        map = new lib.Map3DElement({ mode: 'SATELLITE', defaultUIHidden: true, gestureHandling: 'GREEDY', ...v });
+        map.addEventListener('gmp-error', () => window.dispatchEvent(new CustomEvent('gfail', { detail: "Google couldn't draw the 3D map here. The free satellite map still works." })));
+        box.replaceChildren(map);
+      }
+      line(r.pts.map(p => ({ lat: p[0], lng: p[1] })), '#ffffff', 6);
+      done = line([{ lat: r.pts[0][0], lng: r.pts[0][1] }, { lat: r.pts[1][0], lng: r.pts[1][1] }], '#ff2e88', 10);
+      r.points.forEach(p => mark({ position: { lat: p.lat, lng: p.lon, altitude: 40 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, label: p.name }));
+      me = mark({ position: { lat: r.pts[0][0], lng: r.pts[0][1], altitude: 12 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, zIndex: 9 });
+    },
+    camera(c){ Object.assign(map, view(c)); },
+    runner(la, lo){ if (me) me.position = { lat: la, lng: lo, altitude: 12 }; },
+    progress(s){
+      const p = [], k = Math.max(1, Math.round(40 / route.step)), last = clamp(Math.floor(s / route.step), 1, route.n - 1);
+      for (let i = 0; i <= last; i += k){ const q = route.toLL(route.X[i], route.Y[i]); p.push({ lat: q[0], lng: q[1] }); }
+      const q = route.toLL(route.at(route.X, s), route.at(route.Y, s)); p.push({ lat: q[0], lng: q[1] });
+      if (p.length > 1) setPath(done, p);
+    },
+    destroy(){ map?.remove(); }
+  };
+}
+
+/* ---------- flight ---------- */
+const routes = BUILTIN.map(b => new Route(b.name, unpack(b.track), b.points));
+const SPEEDS = [.5, 1, 2, 4], CRUISE = 120;             /* metres of route per second at 1x */
+let eng = null, R = routes[0], s = 0, playing = false, view = 'Close', speed = 1, over = true, cur = null, blend = null, need = true, last = 0, slow = 0, wake = null;
+
+const target = () => over ? R.overview($('stage').clientWidth / ($('stage').clientHeight || 1)) : R.camera(view, s);
+function cut(ms = 1400){ blend = cur ? { a: cur, t: 0, ms } : null; need = true; }
+function frame(t){
+  const dt = Math.min(.1, (t - last) / 1000 || 0); last = t;
+  if (eng){
+    if (playing){ s = Math.min(R.len, s + dt * CRUISE * speed); if (s >= R.len) pause(); need = true; }
+    if (blend || need){
+      let c = target();
+      if (blend){
+        blend.t += dt * 1000; const q = clamp(blend.t / blend.ms, 0, 1), e = q * q * (3 - 2 * q), o = {};
+        for (const k in c) o[k] = lerp(blend.a[k], c[k], e);
+        c = o; if (q >= 1) blend = null;
+      }
+      cur = c; eng.camera(c);
+      const p = R.toLL(R.at(R.X, s), R.at(R.Y, s)); eng.runner(p[0], p[1]);
+      hud();
+      if (t - slow > 180 || !playing){ slow = t; eng.progress(s, over); }
+      need = false;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function play(){
+  if (!eng) return;
+  if (s >= R.len - 1) s = 0;
+  if (over){ over = false; cut(2200); }
+  playing = true; $('play').textContent = 'Pause';
+  document.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
+  navigator.wakeLock?.request('screen').then(w => playing ? wake = w : w.release()).catch(() => {});
+}
+function pause(){ playing = false; $('play').textContent = s >= R.len - 1 ? 'Fly again' : 'Fly'; wake?.release().catch(() => {}); wake = null; need = true; }
+function seek(v){ const was = s; s = clamp(v, 0, R.len); if (over){ over = false; cut(1600); } else if (Math.abs(s - was) > 400) cut(700); need = true; }
+
+/* ---------- read-outs ---------- */
+function hud(){
+  const z = R.at(R.Z, s), g = (R.at(R.Z, s + 60) - R.at(R.Z, s - 60)) / Math.max(1, Math.min(R.len, s + 60) - Math.max(0, s - 60)) * 100;
+  $('km').textContent = (s / 1000).toFixed(1); $('el').textContent = Math.round(z);
+  $('up').textContent = Math.round(R.at(R.climb, s)).toLocaleString('en-GB'); $('gr').textContent = Math.round(g) + '%';
+  const near = !over && R.points.filter(p => s > p.s - 260 && s < p.s + 420).pop(), next = R.points.find(p => p.s > s + 20);
+  const a = over ? R.name : near ? near.name : next ? 'Next: ' + next.name : R.name;
+  const b = over ? `${(R.len / 1000).toFixed(1)} km, ${Math.round(R.climb[R.n - 1]).toLocaleString('en-GB')} m of climb` : near ? near.note : next ? `${((next.s - s) / 1000).toFixed(1)} km to go` : '';
+  if ($('ttl').textContent !== a) $('ttl').textContent = a;
+  if ($('sub').textContent !== b) $('sub').textContent = b;
+  drawProfile();
+}
+const cv = $('prof');
+function drawProfile(){
+  const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 3); if (!w) return;
+  if (cv.width !== Math.round(w * d)){ cv.width = Math.round(w * d); } if (cv.height !== Math.round(h * d)) cv.height = Math.round(h * d);
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+  const lo = R.zmin - 20, hi = R.zmax + 40, y = z => h - 2 - (z - lo) / (hi - lo) * (h - 8), hx = s / R.len * w;
+  const area = () => { c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 1.5) c.lineTo(x, y(R.at(R.Z, x / w * R.len))); c.lineTo(w, h); c.closePath(); };
+  area(); c.fillStyle = '#c5d1ca'; c.fill();
+  c.save(); c.beginPath(); c.rect(0, 0, hx, h); c.clip(); area(); c.fillStyle = '#ff2e88'; c.fill(); c.restore();
+  c.fillStyle = '#16211c';
+  for (const p of R.points){ const x = p.s / R.len * w; c.fillRect(clamp(x - .75, 0, w - 1.5), y(R.at(R.Z, p.s)), 1.5, 9); }
+  c.fillRect(clamp(hx - 1.5, 0, w - 3), 0, 3, h);
+  cv.setAttribute('aria-valuemax', Math.round(R.len)); cv.setAttribute('aria-valuenow', Math.round(s)); cv.setAttribute('aria-valuetext', (s / 1000).toFixed(1) + ' km');
+}
+
+/* ---------- controls ---------- */
+function say(m, ms = 9000){ const e = $('msg'); e.textContent = m; e.hidden = !m; clearTimeout(say.t); if (m && ms) say.t = setTimeout(() => e.hidden = true, ms); }
+function seg(id, list, on, pick){
+  $(id).replaceChildren(...list.map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', i === on); b.onclick = () => pick(i); return b; }));
+}
+const drawViews = () => seg('views', Object.keys(VIEWS), Object.keys(VIEWS).indexOf(view), i => { view = Object.keys(VIEWS)[i]; over = false; cut(1200); drawViews(); });
+const short = n => n.length > 14 ? n.slice(0, 13) + '…' : n;
+const drawRoutes = () => seg('routes', routes.map(r => short(r.name)), routes.indexOf(R), i => useRoute(routes[i]));
+function useRoute(r){ R = r; s = 0; over = true; blend = null; cur = null; if (playing) pause(); $('play').textContent = 'Fly'; need = true; eng?.setRoute(R); drawRoutes(); hud(); }
+
+$('play').onclick = () => playing ? pause() : play();
+$('speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $('speed').textContent = (speed === .5 ? '½' : speed) + 'x'; };
+$('open').onclick = () => $('file').click();
+async function openFile(f){
+  if (!f) return;
+  try { const r = parseGPX(await f.text(), f.name.replace(/\.gpx$/i, '')); if (routes.length > BUILTIN.length) routes.pop(); routes.push(r); useRoute(r); say(''); }
+  catch (e){ say(e.message); }
+}
+$('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
+const scrub = e => { const b = cv.getBoundingClientRect(); seek((e.clientX - b.left) / b.width * R.len); };
+cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); scrub(e); };
+cv.onpointermove = e => { if (cv.hasPointerCapture(e.pointerId)) scrub(e); };
+cv.onkeydown = e => { const k = { ArrowLeft: -250, ArrowRight: 250, PageDown: -2000, PageUp: 2000, Home: -1e9, End: 1e9 }[e.key]; if (k){ e.preventDefault(); seek(s + k); } };
+$('map').addEventListener('pointerdown', () => { if (playing) pause(); blend = null; }, true);   /* touch the map to look around */
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('button,input,dialog')){ e.preventDefault(); $('play').click(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
+const sizer = new ResizeObserver(() => { drawProfile(); if (over) need = true; }); sizer.observe(cv); sizer.observe($('stage'));
+
+/* ---------- choosing the map ---------- */
+let busy = false;
+async function start(kind){
+  if (busy) return; busy = true;
+  if (playing) pause();
+  eng?.destroy(); eng = null; cur = null; blend = null;
+  const box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0'; $('map').replaceChildren(box);
+  say(kind === 'google' ? 'Loading Google 3D' : 'Loading the map', 0);
+  try {
+    const m = kind === 'google' ? await googleMap(box, store.get('key')) : await freeMap(box);
+    m.setRoute(R); eng = m; store.set('map', kind); $('src').textContent = kind === 'google' ? 'Use free map' : 'Use Google 3D'; $('kopen').hidden = !store.get('key'); need = true; if ($('msg').textContent !== BLOCKED) say('');
+  } catch (e){
+    busy = false; say(e.message, 0);
+    if (kind === 'google'){ store.set('map', 'free'); const m = e.message; await start('free'); say(m, 15000); }
+    return;
+  }
+  busy = false;
+}
+addEventListener('gfail', async e => { if (eng?.label === 'google'){ store.set('map', 'free'); await start('free'); say(e.detail, 15000); } });
+$('here').textContent = location.origin === 'null' || location.protocol === 'file:' ? 'your site address' : location.origin + '/*';
+$('src').onclick = () => { if (eng?.label === 'google') start('free'); else if (store.get('key')) start('google'); else $('dlg').showModal(); };
+$('kopen').onclick = () => $('dlg').showModal();
+$('kno').onclick = () => $('dlg').close();
+$('kdel').onclick = () => { store.set('key', null); store.set('map', 'free'); $('key').value = ''; $('kopen').hidden = true; $('dlg').close(); say('Key removed from this browser.'); if (eng?.label === 'google') start('free'); };
+$('kf').onsubmit = e => {
+  e.preventDefault(); const k = $('key').value.trim(); if (!k) return $('key').focus();
+  const again = !!window.google?.maps; store.set('key', k); $('key').value = ''; $('dlg').close();
+  if (again){ store.set('map', 'google'); location.reload(); } else start('google');
+};
+
+drawViews(); drawRoutes(); hud(); requestAnimationFrame(frame);
+start(store.get('map') === 'google' && store.get('key') ? 'google' : 'free');
+}
+</script>
+</body>
+</html>

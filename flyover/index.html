@@ -32,6 +32,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 #card{background:var(--paper);border-radius:10px;padding:10px 14px;flex:0 1 auto;max-width:400px}
 #card h1{font:600 20px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:0}
 #card p{margin:3px 0 0;font-size:15px;color:var(--soft)}
+#card #cp{color:var(--routeink);font-weight:600;font-variant-numeric:tabular-nums}
 #tr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #src,#fplay{white-space:nowrap}
 #full{display:flex;align-items:center;gap:8px;padding:0 12px}
@@ -51,7 +52,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 
 #panel{position:relative;z-index:5;background:var(--paper);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #in{max-width:1000px;margin:auto}
-#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+#stats{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:8px;margin:0}
 #stats div{display:flex;flex-direction:column}
 #stats dt{font-size:13px;color:var(--soft)}
 #stats dd{margin:0;order:-1;font:600 22px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
@@ -60,10 +61,11 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 .row+.row{margin-top:8px}
 #play{background:var(--routeink);border-color:var(--routeink);color:#fff;flex:1 1 84px;padding:0 6px}
 .seg{display:flex;flex:2 1 170px}
-.seg button{flex:1 1 auto;border-radius:0;padding:0 6px;margin-left:-1px}
+.seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;border-radius:0;padding:0 6px;margin-left:-1px}
 .seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg button:last-child{border-radius:0 8px 8px 0}
 #speed{flex:0 0 46px;padding:0}
 #open{white-space:nowrap}
+.many{flex-wrap:wrap}.many .seg{flex-basis:100%}.many>button{flex:1}
 dialog .row{flex-wrap:wrap}
 #small{margin:8px 0 0;font-size:13px;color:var(--soft)}
 #kopen{min-height:0;border:0;padding:4px 0;background:none;text-decoration:underline;font-size:13px}
@@ -75,6 +77,17 @@ dialog h2{font:600 24px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 
 dialog ol{padding-left:20px;margin:8px 0 14px}dialog li{margin:6px 0}
 dialog input{width:100%;min-height:46px;border:1px solid var(--soft);border-radius:8px;padding:0 12px;font-size:16px;margin:4px 0 12px}
 dialog a{color:var(--routeink)}
+#sp{max-height:calc(100dvh - 24px);overflow:auto;padding:16px}
+#aims button{white-space:normal;line-height:1.2;padding:4px 6px}
+#sp header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}#sp h2{margin:0}
+#sp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#sp th{font-size:13px;font-weight:500;color:var(--soft);text-align:right;padding:4px 0}#sp th:first-child{text-align:left}
+#sp td{border-top:1px solid var(--line);padding:0;text-align:right;font:600 18px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
+#sp td:first-child{text-align:left;white-space:normal}#sp td+td{padding-left:12px}
+#sp td button{border:0;background:none;padding:7px 0;width:100%;text-align:left;font:600 16px/1.2 Barlow,sans-serif}
+#sp td small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--soft)}
+#mine{display:flex;gap:8px;align-items:end;margin:10px 0}#mine[hidden]{display:none}#mine label{flex:1;font-size:13px;color:var(--soft)}
+#mine input{margin:2px 0 0;font-size:18px}#about{font-size:14px;color:var(--soft);margin:12px 0 0}
 dialog code{overflow-wrap:anywhere;font-size:14px}
 @media(max-height:560px){#prof{height:52px}#small{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -84,7 +97,7 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
 <main id="stage">
   <div id="map" aria-label="3D map of the route"></div>
   <div id="top">
-    <div id="card" aria-live="polite"><h1 id="ttl">Fell flyover</h1><p id="sub">Loading the map</p></div>
+    <div id="card" aria-live="polite"><h1 id="ttl">Fell flyover</h1><p id="sub">Loading the map</p><p id="cp" hidden></p></div>
     <div id="tr">
       <button id="src">Use Google 3D</button>
       <button id="fplay">Fly</button>
@@ -95,9 +108,10 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
 </main>
 <section id="panel" aria-label="Flight controls"><div id="in">
   <dl id="stats">
+    <div><dt id="tl">clock</dt><dd id="clk">0:00:00</dd></div>
     <div><dt>km</dt><dd id="km">0.0</dd></div>
     <div><dt>m high</dt><dd id="el">0</dd></div>
-    <div><dt>m climbed</dt><dd id="up">0</dd></div>
+    <div><dt>climbed</dt><dd id="up">0</dd></div>
     <div><dt>gradient</dt><dd id="gr">0%</dd></div>
   </dl>
   <canvas id="prof" tabindex="0" role="slider" aria-label="Position along the route" aria-valuemin="0"></canvas>
@@ -108,11 +122,20 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
   </div>
   <div class="row">
     <div class="seg" id="routes" role="group" aria-label="Route"></div>
-    <button id="open">Open GPX</button>
+    <button id="spl">Splits</button>
+    <button id="open" aria-label="Open a GPX file">GPX</button>
     <input id="file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
   </div>
   <p id="small">Recce only, no GPS on race day. Paths © OpenStreetMap contributors. <button id="kopen" hidden>Google key</button></p>
 </div></section>
+
+<dialog id="sp" aria-labelledby="sh">
+  <header><h2 id="sh">Splits</h2><button id="spx">Close</button></header>
+  <div class="seg" id="aims" role="group" aria-label="Pace to aim for"></div>
+  <form id="mine" hidden><label>Hours<input id="mh" inputmode="numeric" autocomplete="off" maxlength="2"></label><label>Minutes<input id="mm" inputmode="numeric" autocomplete="off" maxlength="2"></label><button type="submit">Set</button></form>
+  <table><thead><tr><th scope="col">To</th><th scope="col">Section</th><th scope="col">Clock</th></tr></thead><tbody id="rows"></tbody></table>
+  <p id="about"></p>
+</dialog>
 
 <dialog id="dlg" aria-labelledby="dh">
   <h2 id="dh">Use Google 3D</h2>
@@ -136,6 +159,7 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
 /* ---------- built-in routes: lat, lon (1e-5 deg) and height (m), delta + base-63 packed ---------- */
 const BUILTIN = [
   { name: "Borrowdale", track: "ecxkI|teRuDAE?CQ??Y?M??QF?e@\\?GJ?c@fA@UZ?ES?]oB?MaA?OsAAVSA^OAf@[@lBk@C|Aw@EZKAtAG?t@U@dAA@r@E?jAQBRkB?h@e@AXq@Aj@y@?TWAD]AMu@C@q@CBi@AFM?h@m@ApBk@At@c@?FL@Bv@DHZ@JB@dAF@^RAJA?p@]?~@g@@XMA~@gAEbBaA@TQAT]?Lk@Ap@cAEj@iAGl@u@Bf@CBj@]@z@aA@\\Y?Xc@?~@}A@V}@@P\\?Vz@@Jh@@t@dCBV~@APL?NLAR^??b@?c@v@AIX@QpA?o@hCBi@lB@gAjC@}@xB?IZ?K??]L@u@z@?cBxB?k@tA?_@r@?Mv@?QfB?OB?S`@?SX?g@\\ASTAQd@Au@lC?Sv@?DJ?b@t@Ab@^?|@r@Ct@x@?fAdAAd@\\?n@\\@JP?Lc@?r@cAAXg@?Hw@?JoB?De@?FMAt@^?NHATh@?`AnCCHrB?^pB?Pl@?d@fACR]Aj@E?ZdAAp@lA@\\dC@r@DEZd@CNp@AXJ?b@^A^d@?h@h@@\\z@Ah@RAVZA?WALMAd@OIDSC^eBUXgAQTmBUj@XIPVEVFABRAb@RARb@ATv@Ab@PAb@t@AXj@BR~@Bf@n@?t@b@Gt@\\Gd@ZG^TGTFAXx@CZPCTb@Ad@b@Cp@\\CVZE`A^Mp@RGXn@E`ATIpAj@MHBCNWGd@_@ONgAKpATQpB]e@`IcSiGQ{@SSaAOUq@O@g@INgAKMs@GSwAM]gAMIw@ICs@IDg@G`@mAQJUCl@_@Mp@}@Mr@k@K`@QE~@}@Kh@[Ep@w@Co@BA}@EAgAMBa@OBo@K?C{@ASq@ABMAR@Ab@QIZHE`A?Gf@G?ZHARd@FPRDNj@FTv@FEN@`@DBPJ@r@KBhA?BRE@bA_@@l@C@h@TCHf@?ZXA\\ZCb@@CLBAf@QEf@?C`@BCb@QKrBK_@j@qAOtB_BM`@FAbB_BOpBf@SdCiAGfCnAClE|@I`FxAc@`ArBDdBjANl@nCGhBXNzBlACfBdBIxAN?|CcAAdDp@C`@H?fCOCd@b@C|Dn@Ez@tBKvC|MKn@bDE|@~A?hDhDK`BdBQlBhBKnBzAUnCdDSpCvFc@lBbFIrAjJEJfD@NnBC|A|CBhFbHVzF`FAtChCGvAbDGjAl@H`BhGh@VxAHvBtDF|@xCElBhDGhBlACn@bAG^zAKp@`BMPbAERjBGn@VE\\RCl@b@Ef@b@Gh@v@Gz@^Kn@\\GfAt@W|@vAQ^t@CHn@APrA?Pp@AZx@?XhB?t@pB@j@jA@Zn@@F^@d@z@Bl@tABl@fABfAPBnBg@Cr@NBj@G?bBiFK?f@?Dj@@TVBXv@FJ^@JC@d@\\AXl@AR\\Av@v@Kb@zAIp@pAIn@`BQ\\fAKNv@ADhAALz@CNC?NCAAdBCQzCIMhESFfCODxBMd@hAIX|@C\\jBAVtCGJ`CELvBAd@rAA@l@?KfCMMzCWFj@IVRGDv@GJt@GNXETCCZv@C@l@AVlAA^j@@Zr@@ZxBSP|@Kf@h@K\\KIbBj@W`AtBGp@bACb@l@AXIAb@LEPFCZ\\El@TIZ\\?\\j@AR~@@?n@BV~ADDz@BPb@@Ab@@Rt@BH~ANCbAHFrA@^nB?RRAb@nACFj@AElCYDXCSjCSV`@E`@bAD?hABPzBJ[jAH@d@FP\\FZHFTlAJ\\RFFH@DL@Bn@@n@^Qr@`@UT\\Kl@h@Y|Aj@g@LFCLHEZLIPZER`@GPLEFTCDTCC`@CBh@CHZC?TABf@AAN??H?BH@CI??I?@O?Cg@@?U?I[@Ci@DBa@BEUBGUBQMDSa@HQ[F[MJMIBMGD}Ak@^m@i@ZU]Ns@a@Zo@_@FEV@SXDGN@KRFQLHKXHEPDILDEFBQ@FQ?JETFOpA^Eh@NBh@FSTFMNDQADGDBGRBc@x@LE?@EF@CC@GE@CH@IJ@I@BUHDENBCD?G@@GTBILBKVDMVBILBGPBETBEH@CH@ITBKNBIHBGF@GJ@CD?CD@OT@CB@AB?AD?EL@GJ@IP@GL@CJ?CP@ANBCP@AP@AP@EL@GTBIZBCH@Qd@FWXFM^Dg@DHo@XFGO@GK?GE@EE@M@@QJ@G@@EA?E?@E??C@@EI?KKBEE?AE@CW@A[??M?@Q?@S?AOAAK?GW?CE?CG?AK??I?AM?AI?AK@AI@@G?AI?CE@CI??C??I@?K?AG@CG?EI@AE?AI?Ai@B@[A?U??G??GA?G??E?AM?@K?DOAFc@A?G??G?@C??C@GI@EC@EA@GA?GC@EE@GOBCG??G@AI@Ic@BEUBGS@ES@IYBEI@CK@CO?EOB?C?AC??C?EM@CE@IQ?MI@IE@GI?OE@G[@MM@GG@IBBEOBGC@MFBU?DY@Fa@MFMDBY?DKGBMCBGQ@CI@_@EBWY@UMBQA@m@i@BW_A@I]@Q[@MQBKG?EG@AQ@SO@Kc@@K]BG_@@GQ?O[BQ[@G[?CM?Yg@@I?@GI?KU?Q]@QM@KC?IK@CM?OU@K[BC??IN@IB?SCBWTBQ\\BOF@YHBUTDUJBa@KAA??Y?ASRAC??GKASE?GK?]{@@]_@?Og@?OO@W}@@]_@@C[@SU@Ka@@SQ@GE@GE??A?AK?CM@CE?O?@OU?KA@QK@GM?G@?GO@e@GDw@u@H_@IJIBBILDMRDc@YL_@OLOTD[@JKMBE?@_@GFWED_@WHSIDSQHQKFmATZSMDMOBSRFIF@EZDEV@ED@I?@GM@AO@MYDMI@m@OB_@[@M?@Q]?Wg@?UY@UO?SM?]_@?M@?_@m@?QK?KSAKEAOBAe@_@CIAASAAYJCQECO?AY`@COFA[`@AQDAOI?O@A]F?If@?OZAGt@?KP??\\@Md@?@n@@?N??D??J??H?@B@DH?BH@?B?AD?AJ@?F?BL??F@@H?AF??H@?D??L?EH@CP@AL?@J?AJ@?H?CD?CB@IH?CD?AJ@?@?LZ@@F??B?CH??L@?P?@\\?KdAA@j@??F?An@?Id@ASI?OKAMK?Me@?GI?GI?C??`@x@A\\VARHACb@C?v@EK\\CWl@GCv@IAb@ESZE@v@ISVESJCSZGUDEUACe@t@MUJEOAEQZIa@RMs@NUMACGSEKREQHGQZIQ?EWNKKVGUh@MO?EMUE]XIWHGW`@KMj@OGh@KSd@O[t@O]p@MWFGIlBUQFEi@IOg@RSKRGk@NUYTMq@HWGv@MMFGC\\IQf@MMj@MHh@IBt@GY`@GWf@IKp@KYn@M]dAO_@^KGp@IOXG]p@Ic@DIY@ESLEi@VIe@?Gi@LIG`@EOh@G@d@C\\`ASDj@IEjAO@lAKDxAMHdAGSb@GOPAGXCSI?o@Q@aAu@Di@w@DOaAHOs@HAoBRNg@HFg@FLw@HKQFCi@LQm@PQYJOUHHe@J?q@LMWFQ_@J@e@LKc@NE_@Lm@_@\\c@UDUB@UCBQk@?Kg@EMe@EKc@EKa@CG[CCWACQAAQAAQAEUCG]AKa@CKc@AOc@CO_@AQYASQ?QI@QC?OA@M@?QB?UF?YH?]N?_@N@c@NDc@NFa@LD_@LB]JD[LBYJ?[L@YJ@a@P@a@IDcABJwBIP_@JD_@CBk@WFOABo@RJUNDo@~@Ts@l@RMD@YCFMBBYLDiAZRsBBTk@QDKC@oA{@JiA_A@w@[?U_@?Q[?]JAg@QEo@FCm@_@Gu@EEu@SEIAAWMAe@YCu@ICw@a@ESAE{@LKa@XGOFA_AFIq@KA]EAgAw@BaA[DgADAa@Z@QF@YGBa@QB]?BMH@MhA@QG?oBwBFoBiB@cEoDIkAi@AMG?sCmEEMK?UI?S[?GI@EA?OL?w@M?Ug@?AC?Cm@?IuA@@i@?@sAB?qAHs@IJ[IDAA@a@QDq@IJi@MFU@B]ZDg@ZH]LDyAe@\\UCHYBHaBXh@SGF]IHWAF[[HQIFMMDAUBMIDGOBKIDGOBKSDU?D]]Ja@OJQOD_@JHK^D]JDQDDUEFW?HW@Fq@wAT[iAHUc@HSu@L_@[LW[JQBDOEBYs@Ji@k@N[s@Ri@_AVSi@LQYH[k@Lq@[PCI@e@q@NgAiAd@q@eBTLiBH?S??K@AM?AK@EG?EM?SS@EK@CG?AG??C?AO@Ck@??o@ABK?JaBA@E?Zs@?KE?Q~@?K`B?WF?Cm@?Ey@EM]ASWCWJCk@EI_AZMSGGgBRe@KMCiAe@Ss@GMUOEmAYU}@i@Oo@FOo@SO[SGs@b@Q]KGk@CQe@`@Oa@RMQEGi@BOSCGMQEm@KKc@HIQQE_ABQs@OOWFE]MGaASOa@PEWj@CUVGOGCg@QIg@]KYTGk@?I{@\\OUf@Em@j@K_AhAOsA|AK{A`BMe@LE}@WM_ATM_CFUeAVKo@FIw@DGu@d@Em@EEYVG_AROm@^Ko@@Iu@b@OyAd@SaBp@Qe@^I_BbAMc@VCYH?CZ?B[?pAmHTrA_JtAjAeK`Cp@{EpAJuBd@IkGhAA{BX@{AP?uABFkBDCuBAKgA?YoA@IQ?Hg@?LYAQc@As@cBAm@o@ACeA?Wu@AOkAAOiAAYgAAO}@?WkABUm@@OoA@MaA?SY@UyAHCoAFb@cAB`@g@@d@kA?b@]?LsA@VmAB\\_BBN_BFByARCa@JGe@NCs@P@iBZEoATBo@JFiALAeALWg@L@gAPCyARA}APQmAPk@o@RNu@Jb@oANNoBPJiAL@wBR@qBXHuBR?cDXReBNA}ANLwANVaBP`@cBREgALSuANGy@JPaBNXsALS]DEs@D@gBNHcCTJmBJL{@FGqAHWa@FOsAJD_ADF_@Da@u@HIeAJBoAJ`@qBNb@gAJv@eALd@}AJTu@Fb@aAB^q@@f@i@?Ty@@L}@@Cw@?S}@@YgC?QmC?]w@?[??qAH@Iy@@BS?NCAr@]?bAcA?`B}B?fAiA?fAiBAl@cBAC}B@AaC?n@yGATyCAX{CCJuAACqAAN_@?Go@?VM?NE?W}@?_@iB@OB?Sk@@QcA@YeA@K_@?",
+    race: {"year": 2025, "record": 9278, "legs": [1683, 1943, 1070, 811, 1088, 1257, 1187, 1127], "about": {"record": "Billy Bland's 2:34:38 from 1981. No checkpoint times for that run turned up, so these are estimates: his finish time shared out like the 2025 winner's official splits. The way up Bessyboot also changed in 2003.", "winner": "Official splits from the 2025 race, won by Finlay Wild in 2:49:26."}},
     points: [
       [54.523546, -3.147192, "Start - Scafell Hotel", "Right over Hazel Bank bridge, then right along the walled track to Stonethwaite bridge."],
       [54.504506, -3.156341, "Rottenstone Gill", "Leave Combe Gill and climb the gill towards Bessyboot."],
@@ -156,6 +180,7 @@ const BUILTIN = [
       [54.523547, -3.147187, "Finish - Rosthwaite", "Finish."]
     ] },
   { name: "Wasdale", track: "cqjkId}{RwCGmDMCsAA?E?PEAVC?`@CAJE?FA?d@M?HE?NK?v@KGv@JGv@^GVAANUCFE?FDANFAFF?DB?LBAZICdA\\GR@A`@METDC\\ZELDALCARQERCCZBE~@EMbADORACNFCVPGR?CPGCJECLBABDAVTC|@^KzBx@Ql@DG^IEFGABB?HDABT?LRAZLABD?DR?Zh@Cx@bAEZPEFLAHLALXEJJAp@VI`@j@Cj@RENB?RECN??NFAJHAfAhAMVRCPHC^f@EJD?TCCP?AXXCv@l@ENPAr@jAGLTABH?@RAH?AJDALLCDVCRFEJECHDAFj@EFJAHBAh@HGJHADCAPCCNBAVIEJ@AHJAZfAIXPEPBARCCRDCz@f@Kd@PGTTELTAFVCd@bEWBl@EAt@IBn@GAd@EAJA?x@ICl@INXEDNCD^GBNALJELHEHJC@VEFpAQHXEFd@GFt@KPbAORfAQJ\\ELJELXGX^Kd@rAWBHARr@K^d@Kb@^KR\\EN`@ELh@Gl@nAOl@hAOj@x@Od@f@Mv@n@Q^PKXHGj@\\Oj@v@Sj@f@MPDEZAGFBAXh@EHF?XHC@h@CNd@A@pA?Bx@AFjCGDfACLr@ETj@GZf@E^x@Ef@fAG^hAGNl@CXl@Cl@j@CZ^CTn@E`@z@GZt@GRf@AXp@EJf@APZ?Nh@AVn@ATf@?NTALB?J@?\\PART?PH?ZF?VB?J??D@?AH?CR?Ih@@E^?C\\?@b@@BV@P~@@Rd@BNv@@?f@?RbA@Rx@@Vf@AHfA?zA~JCVjABdBrERT`@@d@ZBPt@Dh@pEL@lABBj@?BF?JN?P`@?LT?LdA@ZjBHNb@B`@h@BtA|CPTr@B`@f@HJ^Bb@bALNLDt@xARp@lBRb@`AHvChGNp@p@Dh@x@Bl@j@DLX@p@pBJ\\h@Bh@d@Bz@zADf@`A@Pb@@f@l@@Nh@@\\p@AVv@?h@`BCb@`AC^^?r@x@?Tf@@t@hC?~@|BGv@bCKj@pBUBDAFTC@j@GT^An@bACJf@?VjABb@f@?h@^?VJ?hARGz@d@GVPCDJAZ@CVHCd@VA^\\ARX?JXABF?XV?XNA`@PAb@V@PV?FB?CN@FJ?JV?HL@?R@Ab@B?`@BJ\\BNX@VJBVHBPN@LBBjA~ARf@l@JLL@HH@\\^BjApAXBN@DLBHVDDTDPd@FR^Fr@h@PJLDF^DLzARThDf@\\hIz@?h@FE`C\\Kn@JQp@Lc@hCd@k@lBb@GxAXCPDO\\Lg@|@ZKf@JEx@PBj@JAB@?HB@D@EJBG?@AB@GA@AFBKHBCHBEPBI?BGABCF@BF@I\\HCZFQCHENDMLFEJBILDALBEFBAXFITDWDHIDDENBQNFMKFIBBALB@RBCLB?XDG@B?d@H@J@EFBEGBGDBEA@?HBEE@@LBM@DK?DEBB?J@K?D?NB?JBO?DCPB?TD?H@M@DKDBIFB@LBG?@iAJR]ADc@KFKC@y@c@H]IDWADODBQHBO@@WOB}@}@Hk@EBIG?EM@MG?AE?a@k@@]G?MG?QnA@UdA@ET@w@dBBc@h@Au@f@@i@n@?i@f@?GJ?GB?Mc@AIS?sAT@cArABeAhCA[~AEWjBG{ArBKDN?BJAqA~AGM~@?Kj@@a@t@BCr@@n@pFLCH@KX@[r@Bg@fAB]r@@Yb@?[P@c@b@?QXAq@dAAKB?UK?SKAO??IL?EX?YvB?q@hDBUv@?Oh@?SQ?cAmAAS]AQk@?Kg@?e@sAE[y@Ci@iEEOoA?Se@AI_@??}A@?eB@]k@?]U?Um@?YuA?m@qA?KI?SOAKe@?OS?KO?AQ?Aa@?Ka@?eBiBA{@{@@kAu@@MI?qA}@@a@K?g@OAsA}A@kAeC?k@m@?a@cACKQ?So@A[kA?WuA?yBY?cDXCaCYE}DX?{AJCeABAC???S??U??E?YFAKI?Oa@?k@Y?IQASa@?Iy@AMS?OK?YIAkAYIWIAoBIQe@LGs@CISWEq@CIUOESAE[SIQAEODEGTEIVCW@GEDC_@SKQHEG^EA\\E?VCMNEMd@Gk@t@Om@nASk@hBMOFA[LCGBASTCODCUEEKKAMOCKIAIAAu@FGc@AEWMEyEw@e@UUAQBAAB??L?@HAEn@CSn@KGAAOSEIMCaAF]u@\\[M@G[GIyAs@c@I?Aw@JS_@LKMHCa@b@OoAh@YgAx@WuA`@W}AASo@KIY?C{AdAQWHCq@f@Gw@p@Ec@ZGmAlAMI?Ag@TGKJAS^CIRAq@FIIJAOGCo@EI_@BE{Ab@UcAtBUc@RISZGYPGo@n@Os@^SWRIWTK[^M_@x@OkBx@m@m@^Qc@ZK{@h@QK@Cc@LK_ALQaAb@Mo@JKyBOUaA?MeAEKmAOKmABKmBEScAIMkAYMc@QC]@Ec@ACSBCc@ECa@MCIHAW?Ac@BAi@DC_@LCYBAYFA[A?aAE?c@JAMK?AO?DY?Bo@ACn@@EX?KY@KO?k@}@Be@gAFiAsDNYyAFOa@Bm@kAV_AmCn@w@uAb@YYNg@URc@CN{@]TaAURuABVg@JJs@BLi@NFc@@F[JDgABNe@LHS@Ba@MD]CDqEuANc@??SC?i@UAgAaAE_@OCOGCsAcAKWSAc@g@CeAaACsBmCKsAkAKaAoAKm@i@C_@e@A[W?e@WCw@i@CSIAWC?iA[Ae@CA{@_@?U[A_@_@?YLA}@c@CMMAgCqFE{AeDMmAiDIO]?mDcE?gCgCIkAoACIQ?CS?]}@A_AyAGyCcEIyAwAAQM@_@]?GI?IM?e@mBEMe@CSaAGc@aCUUaAMQwAMC]CIsHi@BgFWFgBCGiC?Mm@@mA}DIcBmDI[u@AQk@Am@oBCoCkG_@uA{DOO]Ce@y@ImBcE]qAaE_@Um@G}@wAWWYIm@e@Kw@e@O[QAGMAESA?U?Kd@CKb@CWJCYBEWHCqAZOi@^Ge@GA]MAi@KAqAo@AUA?iAu@?u@q@Ds@c@D][B[MBUA@CI@[_@@]k@Bu@gBCi@mAIQg@?I_@AC[?AgCIAa@AOgAGIc@AQqBCCiB@@}A@XqBJ?}BLBs@DE}ADYcB?GW?o@aANsA_BRg@cAFKO@GY?Ug@BEA?c@u@Eg@i@O[c@KCKCEEAAICC[IK_@KU[M[EOMGEOMGW_@MSEIECAAMCEe@CISCIIAQSEEKAMGCSUGAUC?UCI_@GAMAOSGMACGEAGMCAQACIACEAMACEYCIQC?SCIIAWQESYCIKAGSAOICOOAIW?EQ?a@c@CWg@?MY?e@i@?Q_@??K?BI?FM@B]?P[@DU@L_@@TYD\\k@HNiALJ_ALTaANB_@D?]Bb@mAJViCJ^yCJTkBHLaCDJyCNDuAJ`@oATC}@LVmALHQBEg@BHo@F_@uBHG}AHGuBNNqBBRaB@`@aBF^{A@`@_B?d@qA?Re@?Ri@@TG@f@i@DdAmCPNe@BJi@@Ns@BFU@f@wAFDa@@C_@BHM?Gs@BBG@Ag@@Ba@BD[@A{@BBUBCs@HGe@FAO@EQBAOBS_@H@[FJCBIYFHODWi@JA]DKWDX_@JS[FTMFPEBDe@FHYB[{@LO_@FAM@IEBFQBOq@F@UDD_@DCUD@YBG_@FGGBA]D@S?CO?Q[?ES?GC?EM?AM?AE?CW?@}A@H}A?Bc@@Ac@B@e@@Lk@BFsAHBo@DRsAHRG@H[?Hk@@?oABCw@B@o@@Do@BLwABD_A@J{@BhBwGTPe@?`@o@Ap@e@@P]@Ps@@\\}@D`@wBHr@uB@Gc@?AI?ES@]a@@D_A@C_@?BYBBM@?OBEI@?U@BOBHWBPSDXo@DR@BHK?DWBDs@DH{@JFsANHOBCu@HKu@H?a@DJq@FA[?[_@BIM@CO?Ci@@?i@EFaAEFqCK?eBEJeDIFcAGAeBKF}BEJ{ACRaBEXwCKD}@CRuA?BY@?y@@Bc@?d@mEGDgACToB?TwA@@iA?F]A\\_A?L{@Ct@{CMb@cAGX}@Cz@yAE`@qACN[Ax@cA?P]?^oA@bAqBCT]E`@a@IPWCTBE\\GCJGADU?Ro@ER]CfAq@WTUGR]I~@qBa@^a@Ej@}@IVm@APm@ALE?RC?b@S@HM?Hc@@D~@?LnAADbAADj@BHe@@\\aABr@}A?l@y@?d@a@CD]??Q?Aa@EB[AAc@CUg@Gi@aAKCUA]q@Iq@qAWSm@MWk@EOEAIMAUOCV_@IZe@O?eAQ`@u@Qd@EQFCA^SORiAWf@?Sp@O]J_AUt@e@Wh@m@Q@A?NSKVKONc@MPOKD_@KHi@QVWOXYSJ_@KRa@OHk@MFKEBGADECBEA@OEFKEDWCZ}@GF_@EDo@EHIBAO@FI@FG@DM@FG@DM@@S@Kq@FMgAJFQ@Be@DEg@FBm@H@]DIWFBSB]aANAe@FNi@F?WBFIBh@MDd@?F^[DHB@FIBJC@LFDJI@H@BNIBH@BLSBN]F@O@LIBCOB?M@DI@DI@^_@JPc@HJa@FLSFJ[DFSBB]DFWDNODXa@JCu@JIi@JLk@HHg@JF?DB]FLGF@g@J@IBBE@ZAJTGHHEDNOFRKHVCHJSFf@SNRHFT?FPGFBw@JDu@JJCBJCD\\q@NDODJSDHQDFYFJKFDOB@YFJ]J@MBLMDHSFHEBLCBT[FF@@BHBHJBFA@F@@BI@FOBHODBQBFE@F?BDI@HEBJ?BD?@HKDFOBFGBHAB@E@?K@HABDDB@L@@?@J@BZGJVGHRSFL?BP[HF?@F@@HCBJG@\\q@JFC@T@DNCBDA@BE@FE@FOBFG@JCBFK@JKB?K@AS@?WBHIBHQ@@OB?S@@]D@YBJQ@J[@J]@BO?Cg@@Bc@@SI?OK?MK@Me@?GI?GI?C??B??FH?FHALd@?LJANJ?RH?He@?@o@@?G@Ak@@JeA@A]A?QA?M?BI??C?AG?M[A?A?@KABE?HI?BCABE??IA@K?AK?@MABQADIA?M??EA?I?@G?AIA?G?CMA?G?@K?@E??CACI?EI?AC??I??KA?E??O?Ao@ALe@A?]@JQ?Fu@@N[?Hg@?CQA@O?Cc@A?m@CB[?F]CE]CEu@E?I?GKA?_@CCgAGB[ACQAAaAEJa@CDe@CRc@E\\s@IR[EPKEFQCPGCNIEP]ENWERWEBYCP[EHOCHQANOCJSCH[AJGCJa@Cb@SGTQEJECLKAHOCFOCPOAFUCJCAHOA@[ADYCFSAFI?POAJGAFM?JGALO?FOADOA?Q?RWCPSANQAVYCLQADK?@I?B[AAQ?E[AH@AHN?FH?DF?DG??G?BI?FGAFQ?B[A@O?HOARGAJQAf@w@Cf@{@ENQ?DGA@C?BE?Nm@EJ[CHUALYCNa@CXa@CR]CNUAF[AHU?DI?LK?NQ@NO?LM?NG?j@a@BPI?NK@\\c@?R]?HO?b@OA^MA^UALC?F@AFA?RUA@IADG?FCABC?FQAJYAJm@CTi@Eb@u@K`@{@KJ{@EJOAD_@AAWCJm@CJi@ALo@AJa@APWAP_@CNQAHWAD[CB[AEQA@Q?AWADWACg@CKg@ABUAJ_@CPs@Gb@u@Gn@s@IPe@CJq@EHq@APe@Cd@g@EC[AEE??OA@K?HSALg@CRq@En@u@IH{@EFi@C?EADK?NUCLYAK_@CYw@GUWCEk@E?g@E?f@DDj@DTVBXv@FJ^?JC?XR?JH@LV?FPABB?R\\CZXEZ\\Cb@zAIp@pAMJXEb@fAK\\fAENv@ADhACLz@CNC?NCAAdBEQzCKMhES?|@EFhAIDxBODLA^z@AX|@C\\jBCJdBCJn@AHx@C@fAAHfA@Bn@?Tj@ANf@C@l@ECr@EGrAKCn@GEl@GC|@KDH?@`@G?NA?TC@LAJ@CLAAIDACL??N?FFALB?D\\AFJ?FLATCAFH?Rl@A@l@?VlAC^j@AZr@CZxBSB^EL\\EX\\GLJCLACNIEbBj@U`AtBAp@bACVPCJZAXICPLCP?AFDAH@APNCHLAPDALH?LD?Z\\@\\j@?JZ@Fb@@?n@BV~ADDz@BLTBBL?Ab@BRt@HH~ALCbA?FrAAHx@ATt@CRRCb@nAKFj@GElCUDXAMvAEEr@@V`@B`@bAD?hAFBr@BHl@DBXD[jAP@d@DP\\FZH@FP@Lz@BBD?P?AFLCFHCDLEBn@Kn@^Ur@`@WT\\Kl@h@S|Aj@c@LFCLHCZLIPZER`@CPLCFTADTAC`@ABh@?HZ??TABf@?AN??H?BH?AP@CJ@GH?GD@E??GE@IA@GD?GF@IN@GV@CR@AR@CN?CB@EF?@H@@P?Cb@BBl@B?V@AL?M`@BKZ@C|@DEd@@Of@BQf@BATB?N@KZBALBA`@BBb@D?XBAVBGPBEH@GXDA\\BGRDKLBEL@EH@CH@KZBMx@HEXBEJ@CXDA\\DMd@HKjAP?`@FGJB_@VJSVHELBKPBIRBGd@F@XBCB?A?@MEBUODQMBUIDWe@DOa@HOg@JCSDGEBIBDY\\LYTJOJDa@`@LYXJe@PNKZFMJDILBIH?GA?IL@MH?MC@CD?I@?AT@CH?MFBMNDOp@JEZDB`AJEVD?T@FPB]j@HUr@F[dAHGr@DM^BGj@DS`AFUrALMv@Fm@`BHYjAB]bACKZAGb@ABp@??b@@Jb@BPp@@HX@Rf@@Nj@@F`@?Br@@Fj@@HfA@@~@BB~@BDb@@FhABCn@BKfBF@X@Ap@F?v@DI|@H?\\BHb@BDTB?l@DK`BHK|AHB|@D?pAFCd@D@r@@OfAB[|BDM|@BUbBFMxADAP@@N@DT@A`@BAb@@GH@Cn@DIf@D?d@H?f@FH`AN@vAPJhALGx@JFf@DHpBP@bA@DtA@NrAF\\bCRHfAJFtBRH`BPB|@LPp@NDPFDJBNHFAFBCNBELDAD@BD@DFBJNFD@@FJDBF@DFBDLDDFBDB@DHBHHDNBD@HBCLB?RBFFBHBD@RB?NBFZH^f@RNLHLHFPCHHPF`@pA^Tn@RD^HX^LTl@NxAjDV@JB@D@B?@BD@PTJDLBHFDT~@TT|@LBPBBD@DB@RRFNFDLTDTPFDNBJZFFVBLLDf@bAVVXJFHBJRDHPDFDBDHBBD@BFB@ZD?F@z@nBd@ZfARTdBXPb@Jx@`Df@b@~BZA~@LDdBPJnD\\NvBLPzAJHP@JHBLNB@D?BZBBZBEd@B@xAHQdAFKfAFUx@Fo@dBHAN@Mf@BQR@M\\@[pADShABGd@?QfB@",
+    race: {"year": 2024, "record": 12321, "legs": [1906, 1139, 1727, 2165, 2167, 1544, 1334, 828, 252], "about": {"record": "Billy Bland's 3:25:21 from 1982. No checkpoint times for that run turned up, so these are estimates: his finish time shared out like the 2024 winner's official splits.", "winner": "Official splits from the 2024 race, won by Finlay Wild in 3:37:42."}},
     points: [
       [54.454099, -3.261149, "Start - Brackenclose", "Field east of the NT campsite. Up to the Burnmoor track, then Illgill Head."],
       [54.432799, -3.283045, "Illgill Head", "Fast grassy running along the top of the Screes."],
@@ -219,8 +244,8 @@ const VIEWS = {
 };
 
 class Route {
-  constructor(name, pts, points){
-    this.name = name; this.pts = pts; this.cams = {};
+  constructor(name, pts, points, race){
+    this.race = race || null; this.name = name; this.pts = pts; this.cams = {};
     const la0 = pts.reduce((t, p) => t + p[0], 0) / pts.length, lo0 = pts.reduce((t, p) => t + p[1], 0) / pts.length;
     const kx = 111320 * Math.cos(la0 * RAD), ky = 111195;
     this.toXY = (la, lo) => [(lo - lo0) * kx, (la - la0) * ky];
@@ -262,6 +287,13 @@ class Route {
       from = at;
       return { lat: p[0], lon: p[1], name: p[2], note: p[3] || '', s: at * st };
     }).filter(Boolean);
+    /* effort per metre: slower uphill, a bit quicker down, slower again when very steep.
+       Only shares time out inside a section; section times themselves come from race splits where there are any. */
+    const zs = gauss(Z, Math.max(.5, 40 / st)); this.W = new Float64Array(n);
+    for (let i = 1; i < n; i++){ const g = (zs[i] - zs[i - 1]) / st; this.W[i] = this.W[i - 1] + st * (g >= 0 ? 1 + 4.9 * g : g > -.15 ? 1 + 1.3 * g : .805 - .15 - g); }
+    this.stops = (race ? this.points.filter(p => /^(CP|Finish)/.test(p.name)) : this.points.filter(p => p.s > 100)).map(p => ({ name: p.name.replace(/^CP\d+ /, '').replace(/ -.*/, ''), s: p.s }));
+    if (!this.stops.length || this.stops[this.stops.length - 1].s < this.len - 150) this.stops.push({ name: 'Finish', s: this.len }); else this.stops[this.stops.length - 1].s = this.len;
+    if (race && race.legs.length !== this.stops.length) this.race = null;
     this.zmin = Math.min(...Z); this.zmax = Math.max(...Z);
     const xs = [Math.min(...X), Math.max(...X)], ys = [Math.min(...Y), Math.max(...Y)];
     const R = Math.max(xs[1] - xs[0], ys[1] - ys[0], 1500), cx = (xs[0] + xs[1]) / 2, cy = (ys[0] + ys[1]) / 2;
@@ -271,6 +303,16 @@ class Route {
     const { R, cx, cy } = this.box, k = R * Math.max(aspect > 1.3 ? 1.22 : 1.02, 1.12 / aspect);
     return { fx: cx, fy: cy - k * 1.1, fz: this.zmax + k * 1.15, tx: cx, ty: cy + R * .07, tz: this.zmin };
   }
+  setPace(total){                                     /* seconds for the whole route; 0 clears it */
+    this.T = null; this.legs = this.stops.map((p, i) => { const a = i ? this.stops[i - 1].s : 0; return { name: p.name, from: a, to: p.s, km: (p.s - a) / 1000, up: this.at(this.climb, p.s) - this.at(this.climb, a) }; });
+    if (!total) return;
+    const sum = this.race ? this.race.legs.reduce((a, b) => a + b, 0) : this.W[this.n - 1]; let c = 0;
+    this.legs.forEach((l, i) => { l.w0 = this.at(this.W, l.from); l.w1 = this.at(this.W, l.to); l.t0 = c; l.time = (this.race ? this.race.legs[i] : l.w1 - l.w0) / sum * total; l.clock = c += l.time; });
+    this.T = new Float64Array(this.n); let k = 0;
+    for (let i = 0; i < this.n; i++){ const s = i * this.step; while (k < this.legs.length - 1 && s > this.legs[k].to) k++; const l = this.legs[k]; this.T[i] = l.t0 + l.time * clamp((this.W[i] - l.w0) / ((l.w1 - l.w0) || 1), 0, 1); }
+    this.total = total;
+  }
+  when(t){ let a = 0, b = this.n - 1; while (b - a > 1){ const m = (a + b) >> 1; if (this.T[m] <= t) a = m; else b = m; } return (a + clamp((t - this.T[a]) / ((this.T[b] - this.T[a]) || 1), 0, 1)) * this.step; }
   at(a, s){ const q = clamp(s / this.step, 0, this.n - 1.000001), i = Math.floor(q); return lerp(a[i], a[i + 1], q - i); }
   camera(view, s){
     const c = this.cams[view] || (this.cams[view] = this.plan(VIEWS[view]));
@@ -432,17 +474,25 @@ async function googleMap(box, key){
 }
 
 /* ---------- flight ---------- */
-const routes = BUILTIN.map(b => new Route(b.name, unpack(b.track), b.points));
+const routes = BUILTIN.map(b => new Route(b.name, unpack(b.track), b.points, b.race));
 const SPEEDS = [.5, 1, 2, 4], CRUISE = 120;             /* metres of route per second at 1x */
 let full = false, viaApi = false, idle = 0;
 let eng = null, R = routes[0], s = 0, playing = false, view = 'Close', speed = 1, over = true, cur = null, blend = null, need = true, last = 0, slow = 0, wake = null;
 
+const clock = t => { t = Math.round(t); return Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const mins = t => { t = Math.round(t); return t >= 3600 ? clock(t) : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const AIMS = { record: 'Record', winner: 'Winner', mine: 'My target' };
+const aimOf = r => { const a = store.get('aim.' + r.name); return r.race ? (AIMS[a] ? a : 'record') : 'mine'; };
+function repace(){
+  const a = aimOf(R), t = a === 'mine' ? +store.get('mine.' + R.name) || 0 : a === 'winner' ? R.race.legs.reduce((x, y) => x + y, 0) : R.race.record;
+  R.setPace(t); $('tl').textContent = !t ? 'clock' : a === 'mine' ? 'my target' : a === 'winner' ? 'winner' : 'record pace'; need = true;
+}
 const target = () => over ? R.overview($('stage').clientWidth / ($('stage').clientHeight || 1)) : R.camera(view, s);
 function cut(ms = 1400){ blend = cur ? { a: cur, t: 0, ms } : null; need = true; }
 function frame(t){
   const dt = Math.min(.1, (t - last) / 1000 || 0); last = t;
   if (eng){
-    if (playing){ s = Math.min(R.len, s + dt * CRUISE * speed); if (s >= R.len) pause(); need = true; }
+    if (playing){ s = R.T ? Math.min(R.len, R.when(R.at(R.T, s) + dt * speed * R.total / (R.len / CRUISE))) : Math.min(R.len, s + dt * CRUISE * speed); if (s > R.len - 1) s = R.len; if (s >= R.len) pause(); need = true; }
     if (blend || need){
       let c = target();
       if (blend){
@@ -491,6 +541,9 @@ function seek(v){ const was = s; s = clamp(v, 0, R.len); if (over){ over = false
 /* ---------- read-outs ---------- */
 function hud(){
   const z = R.at(R.Z, s), g = (R.at(R.Z, s + 60) - R.at(R.Z, s - 60)) / Math.max(1, Math.min(R.len, s + 60) - Math.max(0, s - 60)) * 100;
+  $('clk').textContent = R.T ? clock(R.at(R.T, s)) : '–';
+  const leg = R.T && !over && R.legs.find(l => Math.abs(l.to - s) < 420 && (s > l.to - 260));
+  $('cp').hidden = !leg; if (leg){ const m = `${clock(leg.clock)} on the clock, ${mins(leg.time)} section`; if ($('cp').textContent !== m) $('cp').textContent = m; }
   $('km').textContent = (s / 1000).toFixed(1); $('el').textContent = Math.round(z);
   $('up').textContent = Math.round(R.at(R.climb, s)).toLocaleString('en-GB'); $('gr').textContent = Math.round(g) + '%';
   const near = !over && R.points.filter(p => s > p.s - 260 && s < p.s + 420).pop(), next = R.points.find(p => p.s > s + 20);
@@ -522,9 +575,9 @@ function seg(id, list, on, pick){
   $(id).replaceChildren(...list.map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', i === on); b.onclick = () => pick(i); return b; }));
 }
 const drawViews = () => seg('views', Object.keys(VIEWS), Object.keys(VIEWS).indexOf(view), i => { view = Object.keys(VIEWS)[i]; over = false; cut(1200); drawViews(); });
-const short = n => n.length > 14 ? n.slice(0, 13) + '…' : n;
-const drawRoutes = () => seg('routes', routes.map(r => short(r.name)), routes.indexOf(R), i => useRoute(routes[i]));
-function useRoute(r){ R = r; s = 0; over = true; blend = null; cur = null; if (playing) pause(); label(); need = true; eng?.setRoute(R); drawRoutes(); hud(); }
+const short = n => n.length > 14 ? n.slice(0, 13).trim() + '…' : n;
+const drawRoutes = () => { $('routes').parentNode.classList.toggle('many', routes.length > 2); seg('routes', routes.map(r => short(r.name)), routes.indexOf(R), i => useRoute(routes[i])); };
+function useRoute(r){ R = r; s = 0; over = true; blend = null; cur = null; if (playing) pause(); label(); repace(); eng?.setRoute(R); drawRoutes(); hud(); }
 
 $('play').onclick = $('fplay').onclick = () => playing ? pause() : play();
 $('full').onclick = () => setFull(!full);
@@ -545,10 +598,34 @@ cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); scrub(e); };
 cv.onpointermove = e => { if (cv.hasPointerCapture(e.pointerId)) scrub(e); };
 cv.onkeydown = e => { const k = { ArrowLeft: -250, ArrowRight: 250, PageDown: -2000, PageUp: 2000, Home: -1e9, End: 1e9 }[e.key]; if (k){ e.preventDefault(); seek(s + k); } };
 $('map').addEventListener('pointerdown', () => { if (playing) pause(); blend = null; }, true);   /* touch the map to look around */
-addEventListener('keydown', e => { if ($('dlg').open) return; if (e.key === 'Escape' && full) setFull(false); if (e.key === 'f' && !e.metaKey && !e.ctrlKey && !e.target.closest('input')) setFull(!full); });
+addEventListener('keydown', e => { if ($('dlg').open || $('sp').open) return; if (e.key === 'Escape' && full) setFull(false); if (e.key === 'f' && !e.metaKey && !e.ctrlKey && !e.target.closest('input')) setFull(!full); });
 addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('button,input,dialog')){ e.preventDefault(); $('play').click(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 const sizer = new ResizeObserver(() => { drawProfile(); if (over) need = true; }); sizer.observe(cv); sizer.observe($('stage'));
+
+/* ---------- splits sheet ---------- */
+function drawSplits(){
+  const a = aimOf(R), keys = R.race ? Object.keys(AIMS) : ['mine'];
+  $('sh').textContent = R.name + ' splits';
+  seg('aims', keys.map(k => AIMS[k] + (k === 'record' ? ' ' + clock(R.race.record) : k === 'winner' ? ' ' + R.race.year : '')), keys.indexOf(a), i => { store.set('aim.' + R.name, keys[i]); repace(); hud(); drawSplits(); });
+  $('mine').hidden = a !== 'mine';
+  const t = +store.get('mine.' + R.name) || 0; if (t){ $('mh').value = Math.floor(t / 3600); $('mm').value = String(Math.round(t / 60) % 60).padStart(2, '0'); } else $('mh').value = $('mm').value = '';
+  $('rows').replaceChildren(...R.legs.map(l => {
+    const tr = document.createElement('tr'), b = document.createElement('button'), sm = document.createElement('small'), cell = x => { const d = document.createElement('td'); d.append(x); return d; };
+    b.textContent = l.name; sm.textContent = `${l.km.toFixed(1)} km, ${Math.round(l.up)} m up`; b.append(sm);
+    b.onclick = () => { $('sp').close(); if (playing) pause(); seek(l.to); };
+    tr.append(cell(b), cell(R.T ? mins(l.time) : '–'), cell(R.T ? clock(l.clock) : '–')); return tr;
+  }));
+  $('about').textContent = !R.race ? (R.T ? 'Shared out by distance and gradient only, so treat these as a rough guide.' : 'Enter a finish time to get splits.')
+    : a === 'winner' ? R.race.about.winner : a === 'record' ? R.race.about.record : (R.T ? `Your time shared out in the same proportions as the ${R.race.year} winner's official splits.` : 'Enter the finish time you want.');
+}
+$('spl').onclick = () => { if (playing) pause(); drawSplits(); $('sp').showModal(); };
+$('spx').onclick = () => $('sp').close();
+$('mine').onsubmit = e => {
+  e.preventDefault(); const h = parseInt($('mh').value || '0', 10), m = parseInt($('mm').value || '0', 10), t = h * 3600 + m * 60;
+  if (!(h >= 0 && m >= 0 && m < 60 && t >= 600)){ $('about').textContent = 'Enter hours and minutes, for example 3 and 15.'; return; }
+  store.set('mine.' + R.name, String(t)); repace(); hud(); drawSplits(); document.activeElement.blur();
+};
 
 /* ---------- choosing the map ---------- */
 let busy = false;
@@ -580,7 +657,7 @@ $('kf').onsubmit = e => {
   if (again){ store.set('map', 'google'); location.reload(); } else start('google');
 };
 
-drawViews(); drawRoutes(); hud(); requestAnimationFrame(frame);
+repace(); drawViews(); drawRoutes(); hud(); requestAnimationFrame(frame);
 start(store.get('map') === 'google' && store.get('key') ? 'google' : 'free');
 }
 </script>

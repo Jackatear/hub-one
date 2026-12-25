@@ -29,26 +29,29 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 #map gmp-map-3d{width:100%;height:100%;display:block}
 #top{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #top>*{pointer-events:auto;transition:opacity .4s}
-#card{background:var(--paper);border-radius:10px;padding:10px 14px;flex:0 1 auto;max-width:400px}
-#card h1{font:600 20px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:0}
-#card p{margin:3px 0 0;font-size:15px;color:var(--soft)}
+#card{background:rgb(255 255 255/.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:12px;padding:8px 13px;flex:0 1 auto;max-width:400px}
+#card h1{font:600 18px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:0}
+#card p{margin:2px 0 0;font-size:14px;line-height:1.3;color:#3d4a43;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#card p[hidden]{display:none}
 #card #cp{color:var(--routeink);font-weight:600;font-variant-numeric:tabular-nums}
 #tr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-#src,#fplay{white-space:nowrap}
-#full{display:flex;align-items:center;gap:8px;padding:0 12px}
+#fplay{white-space:nowrap}
+#lay,#full{background:rgb(255 255 255/.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0;border-radius:12px;padding:0 12px}
+#lay svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#full{display:flex;align-items:center;gap:8px}
 #full svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #full .out,#full span,#fplay{display:none}
 /* full screen: only the map, checkpoint names, and two buttons that fade while flying */
-.full #panel,.full #src,.full #full .in{display:none}
+.full #panel,.full #lay,.full #full .in{display:none}
 .full #full .out,.full #fplay{display:block}.full #full span{display:inline}
 .full.quiet #tr,.full.plain #card{opacity:0;pointer-events:none}
 #msg{position:absolute;z-index:4;left:10px;right:10px;bottom:34px;margin:auto;max-width:460px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:15px}
 #msg[hidden]{display:none}
 
-.pin{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
-.pin b{position:absolute;left:16px;top:-6px;white-space:nowrap;font:600 14px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;background:#fff;color:var(--ink);padding:3px 7px;border-radius:5px;display:none}
+.pin{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgb(7 17 13/.55),0 1px 5px rgb(0 0 0/.5)}
+.pin b{position:absolute;left:16px;top:-6px;white-space:nowrap;font:600 14px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;background:#fff;color:var(--ink);padding:4px 9px;border-radius:99px;box-shadow:0 2px 8px rgb(0 0 0/.35);display:none}
 .pin.near b{display:block}
-.me{width:20px;height:20px;border-radius:50%;background:var(--route);border:4px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+.me{width:20px;height:20px;border-radius:50%;background:var(--route);border:3.5px solid #fff;box-shadow:0 0 0 7px rgb(255 46 136/.28),0 2px 10px rgb(0 0 0/.55)}
 
 #panel{position:relative;z-index:5;background:var(--paper);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #in{max-width:1000px;margin:auto}
@@ -68,7 +71,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 .many{flex-wrap:wrap}.many .seg{flex-basis:100%}.many>button{flex:1}
 dialog .row{flex-wrap:wrap}
 #small{margin:8px 0 0;font-size:13px;color:var(--soft)}
-#kopen{min-height:0;border:0;padding:4px 0;background:none;text-decoration:underline;font-size:13px}
+#mo header{display:flex;justify-content:space-between;align-items:center}#mo h2{margin:0}#mo p{margin:14px 0 6px;color:var(--soft);font-size:14px}
 .maplibregl-ctrl-attrib{font-size:11px}
 
 dialog{border:0;border-radius:14px;padding:20px;width:min(460px,calc(100vw - 24px));color:var(--ink)}
@@ -99,7 +102,7 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
   <div id="top">
     <div id="card" aria-live="polite"><h1 id="ttl">Fell flyover</h1><p id="sub">Loading the map</p><p id="cp" hidden></p></div>
     <div id="tr">
-      <button id="src">Use Google 3D</button>
+      <button id="lay" aria-label="Map options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5zM3.5 12.5 12 17l8.5-4.5M3.5 16.8 12 21.3l8.5-4.5"/></svg></button>
       <button id="fplay">Fly</button>
       <button id="full" aria-label="Full screen"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit</span></button>
     </div>
@@ -126,7 +129,7 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
     <button id="open" aria-label="Open a GPX file">GPX</button>
     <input id="file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
   </div>
-  <p id="small">Recce only, no GPS on race day. Paths © OpenStreetMap contributors. <button id="kopen" hidden>Google key</button></p>
+  <p id="small">Recce only, no GPS on race day. Paths © OpenStreetMap contributors.</p>
 </div></section>
 
 <dialog id="sp" aria-labelledby="sh">
@@ -135,6 +138,13 @@ dialog code{overflow-wrap:anywhere;font-size:14px}
   <form id="mine" hidden><label>Hours<input id="mh" inputmode="numeric" autocomplete="off" maxlength="2"></label><label>Minutes<input id="mm" inputmode="numeric" autocomplete="off" maxlength="2"></label><button type="submit">Set</button></form>
   <table><thead><tr><th scope="col">To</th><th scope="col">Section</th><th scope="col">Clock</th></tr></thead><tbody id="rows"></tbody></table>
   <p id="about"></p>
+</dialog>
+
+<dialog id="mo" aria-labelledby="mt">
+  <header><h2 id="mt">Map</h2><button id="mox">Close</button></header>
+  <div id="lookbox"><p>Look</p><div class="seg" id="looks" role="group" aria-label="Look"></div></div>
+  <p>Source</p>
+  <button id="src">Use Google 3D</button> <button id="kopen" hidden>Google key</button>
 </dialog>
 
 <dialog id="dlg" aria-labelledby="dh">
@@ -238,9 +248,9 @@ function gauss(a, sd){
 }
 
 const VIEWS = {
-  Close: { back: 650, up: 260 },
-  Wide:  { back: 1700, up: 850 },
-  Above: { back: 350, up: 1500 }
+  Close: { back: 620, up: 215, ahead: 380, lift: 30 },     /* ahead + lift tip the camera up towards the skyline */
+  Wide:  { back: 1700, up: 760, ahead: 900, lift: 60 },
+  Above: { back: 350, up: 1500, ahead: 0, lift: 0 }
 };
 
 class Route {
@@ -299,8 +309,8 @@ class Route {
     const R = Math.max(xs[1] - xs[0], ys[1] - ys[0], 1500), cx = (xs[0] + xs[1]) / 2, cy = (ys[0] + ys[1]) / 2;
     this.box = { R, cx, cy };
   }
-  overview(aspect){                                   /* stand further back in a tall, narrow window */
-    const { R, cx, cy } = this.box, k = R * Math.max(aspect > 1.3 ? 1.22 : 1.02, 1.12 / aspect);
+  overview(aspect, fov){                              /* stand further back in a tall, narrow window */
+    const { R, cx, cy } = this.box, k = R * Math.max(aspect > 1.3 ? 1.22 : 1.02, .374 / (Math.tan(fov / 2 * RAD) * aspect));
     return { fx: cx, fy: cy - k * 1.1, fz: this.zmax + k * 1.15, tx: cx, ty: cy + R * .07, tz: this.zmin };
   }
   setPace(total){                                     /* seconds for the whole route; 0 clears it */
@@ -340,7 +350,7 @@ class Route {
       raw[i] = Math.max(tz[i] + v.up, top + 150);
     }
     const w = Math.round(12 * k), dil = raw.map((_, i) => { let m = -1e9; for (let q = Math.max(0, i - w); q <= Math.min(n - 1, i + w); q++) if (raw[q] > m) m = raw[q]; return m; });
-    return { fx, fy, fz: sm(dil, 160), tx, ty, tz };
+    return { fx, fy, fz: sm(dil, 160), tx: tx.map((x, i) => x + Math.sin(h[i]) * v.ahead), ty: ty.map((y, i) => y + Math.cos(h[i]) * v.ahead), tz: tz.map(z => z + v.lift) };
   }
 }
 
@@ -360,58 +370,86 @@ function parseGPX(text, fallback){
 
 const BLOCKED = 'The map is being blocked here, which happens when this page is opened in a preview or as a saved file. Open it from its web address instead.';
 
+/* ---------- looks for the free map ---------- */
+const LOOKS = {
+  'Clear sky': {
+    sat: { 'raster-saturation': .3, 'raster-contrast': .24, 'raster-brightness-min': .02, 'raster-hue-rotate': 0 },
+    shade: { 'hillshade-illumination-direction': 175, 'hillshade-exaggeration': .38, 'hillshade-shadow-color': '#0c2436', 'hillshade-highlight-color': '#fff1cf', 'hillshade-accent-color': '#123246' },
+    sky: { 'sky-color': '#2f78c4', 'horizon-color': '#cfe4f2', 'fog-color': '#bcd3e2' }, snow: 0 },
+  'Golden hour': {
+    sat: { 'raster-saturation': .34, 'raster-contrast': .26, 'raster-brightness-min': .03, 'raster-hue-rotate': -14 },
+    shade: { 'hillshade-illumination-direction': 262, 'hillshade-exaggeration': .62, 'hillshade-shadow-color': '#1b1838', 'hillshade-highlight-color': '#ffb45e', 'hillshade-accent-color': '#3a2440' },
+    sky: { 'sky-color': '#5679b4', 'horizon-color': '#ffd6a0', 'fog-color': '#efc39a' }, snow: 0 },
+  'Winter': {
+    sat: { 'raster-saturation': -.2, 'raster-contrast': .42, 'raster-brightness-min': .04, 'raster-hue-rotate': 0 },
+    shade: { 'hillshade-illumination-direction': 190, 'hillshade-exaggeration': .55, 'hillshade-shadow-color': '#27456a', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#3c5d80' },
+    sky: { 'sky-color': '#6d9fcd', 'horizon-color': '#f1f5f8', 'fog-color': '#dfe9f0' }, snow: .8 }
+};
+const TALL = 1.25;   /* fells drawn a quarter taller: photos on true-scale ground look flatter than they feel */
+
 /* ---------- map source 1: free satellite over open terrain (MapLibre) ---------- */
-async function freeMap(box){
+async function freeMap(box, look){
   if (!window.maplibregl) throw Error(BLOCKED);
   const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) throw Error('This browser has 3D graphics turned off, so the map can\'t draw. Try Safari or Chrome.');
   probe.getExtension('WEBGL_lose_context')?.loseContext();
   const map = new maplibregl.Map({
-    container: box, maxPitch: 85, attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
+    container: box, maxPitch: 85, canvasContextAttributes: { antialias: true }, attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
     center: [-3.2, 54.47], zoom: 11, centerClampedToGround: false,
-    style: { version: 8,
+    style: { version: 8, transition: { duration: 0, delay: 0 },   /* terrain keeps a painted copy, so colours must change at once */
       sources: {
-        sat: { type: 'raster', tileSize: 256, maxzoom: 18, attribution: 'Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community',
+        sat: { type: 'raster', tileSize: (devicePixelRatio || 1) >= 1.5 ? 128 : 256, maxzoom: 19,   /* phones: twice the detail */
+          attribution: 'Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community',
           tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] },
+        shade: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
         dem: { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Terrain: Tilezen, Environment Agency, SRTM',
           tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] }
       },
-      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#66735f' } }, { id: 'sat', type: 'raster', source: 'sat' }],
-      terrain: { source: 'dem', exaggeration: 1 },
-      sky: { 'sky-color': '#6fa3cf', 'horizon-color': '#dbe6ec', 'fog-color': '#d3dee3', 'sky-horizon-blend': .7, 'horizon-fog-blend': .7, 'fog-ground-blend': .75 }
+      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#66735f' } }, { id: 'sat', type: 'raster', source: 'sat' },
+        { id: 'snow', type: 'color-relief', source: 'shade', paint: { 'color-relief-opacity': 0, 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, 'rgba(244,248,252,0)', 360, 'rgba(248,250,253,0)', 470, 'rgba(248,250,253,.7)', 640, 'rgba(252,253,255,.95)', 1100, 'rgba(255,255,255,1)'] } },
+        { id: 'relief', type: 'hillshade', source: 'shade' }],
+      terrain: { source: 'dem', exaggeration: TALL },
+      sky: {}
     }
   });
   await new Promise((ok, no) => { map.once('style.load', ok); setTimeout(() => no(Error("The map didn't start. This browser may not support 3D graphics.")), 20000); });
+  const dress = n => { const l = LOOKS[n]; for (const k in l.sat) map.setPaintProperty('sat', k, l.sat[k]); for (const k in l.shade) map.setPaintProperty('relief', k, l.shade[k]);
+    map.setPaintProperty('snow', 'color-relief-opacity', l.snow); map.setSky({ ...l.sky, 'sky-horizon-blend': .8, 'horizon-fog-blend': .6, 'fog-ground-blend': .42 }); };
+  dress(look);
+  let fov = 0; const lens = () => { const a = box.clientWidth / (box.clientHeight || 1), f = clamp(2 * Math.atan(.26 / a) / RAD, 37, 56); if (Math.abs(f - fov) > .5) map.setVerticalFieldOfView(fov = f); return fov; };
   let route, me, pins = [], lift = 0, bad = 0, good = false;
   map.on('data', e => { if (e.sourceId === 'sat' && e.tile?.state === 'loaded' && !good){ good = true; if ($('msg').textContent === BLOCKED) say(''); } });
   map.on('error', e => { if (e.sourceId === 'sat' && ++bad >= 3 && !good) say(BLOCKED, 0); });
   map.on('idle', () => { for (const m of me ? [...pins, me] : pins) m.setLngLat(m.getLngLat()); });
   return {
-    label: 'satellite',
+    label: 'satellite', fov: lens, look: dress,
     setRoute(r){
       route = r; pins.forEach(p => p.remove()); me?.remove();
-      for (const l of ['done', 'case']) if (map.getLayer(l)) map.removeLayer(l);
+      for (const l of ['done', 'case', 'glow']) if (map.getLayer(l)) map.removeLayer(l);
       if (map.getSource('rt')) map.removeSource('rt');
       map.addSource('rt', { type: 'geojson', lineMetrics: true, data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: r.pts.map(p => [p[1], p[0]]) } } });
       const round = { 'line-cap': 'round', 'line-join': 'round' };
-      map.addLayer({ id: 'case', type: 'line', source: 'rt', layout: round, paint: { 'line-color': '#16211c', 'line-width': 8 } });
-      map.addLayer({ id: 'done', type: 'line', source: 'rt', layout: round, paint: { 'line-width': 5, 'line-gradient': ['step', ['line-progress'], '#ffffff', 1, '#ffffff'] } });
+      const wide = m => ['interpolate', ['linear'], ['zoom'], 11, 2.6 * m, 14, 4 * m, 17, 7 * m];
+      map.addLayer({ id: 'glow', type: 'line', source: 'rt', layout: round, paint: { 'line-width': wide(4.5), 'line-blur': wide(3.6), 'line-opacity': .75, 'line-gradient': ['step', ['line-progress'], 'rgba(255,46,136,0)', 1, 'rgba(255,46,136,0)'] } });
+      map.addLayer({ id: 'case', type: 'line', source: 'rt', layout: round, paint: { 'line-color': '#07110d', 'line-width': wide(1.7), 'line-blur': 1.5, 'line-opacity': .5 } });
+      map.addLayer({ id: 'done', type: 'line', source: 'rt', layout: round, paint: { 'line-width': wide(1), 'line-gradient': ['step', ['line-progress'], '#ffffff', 1, '#ffffff'] } });
       pins = r.points.map(p => {
         const e = document.createElement('div'), b = document.createElement('b'); e.className = 'pin'; b.textContent = p.name; e.append(b);
         const m = new maplibregl.Marker({ element: e, opacityWhenCovered: '0' }).setLngLat([p.lon, p.lat]).addTo(map); m.s = p.s; return m;
       });
       const d = document.createElement('div'); d.className = 'me';
-      me = new maplibregl.Marker({ element: d, opacityWhenCovered: '0.35' }).setLngLat([r.pts[0][1], r.pts[0][0]]).addTo(map);
+      me = new maplibregl.Marker({ element: d, opacityWhenCovered: '1' }).setLngLat([r.pts[0][1], r.pts[0][0]]).addTo(map);
     },
     camera(c){
       const [fa, fo] = route.toLL(c.fx, c.fy), [ta, to] = route.toLL(c.tx, c.ty), from = new maplibregl.LngLat(fo, fa);
-      const g = map.terrain ? map.terrain.getElevationForLngLatZoom(from, 13) : 0, want = Math.max(0, (g || 0) + 90 - c.fz);
+      const g = map.terrain ? map.terrain.getElevationForLngLatZoom(from, 13) : 0, up = c.fz * TALL, want = Math.max(0, (g || 0) + 100 - up);
       lift += (want - lift) * (want > lift ? .3 : .04);      /* real ground under the camera wins */
-      map.jumpTo(map.calculateCameraOptionsFromTo(from, c.fz + lift, new maplibregl.LngLat(to, ta), c.tz));
+      lens(); map.jumpTo(map.calculateCameraOptionsFromTo(from, up + lift, new maplibregl.LngLat(to, ta), c.tz * TALL));
     },
     runner(la, lo){ me.setLngLat([lo, la]); },
     progress(s, far){
       const p = clamp(s / route.len, 0, 1);
-      map.setPaintProperty('done', 'line-gradient', p <= 0 ? ['step', ['line-progress'], '#ffffff', 1, '#ffffff'] : ['step', ['line-progress'], '#ff2e88', p, '#ffffff']);
+      const upTo = (a, b) => p <= 0 ? ['step', ['line-progress'], b, 1, b] : ['step', ['line-progress'], a, p, b];
+      map.setPaintProperty('done', 'line-gradient', upTo('#ff2e88', '#ffffff')); map.setPaintProperty('glow', 'line-gradient', upTo('#ff2e88', 'rgba(255,46,136,0)'));
       pins.forEach(m => m.getElement().classList.toggle('near', !far && m.s - s < 2500 && s - m.s < 400));
     },
     destroy(){ map.remove(); }
@@ -447,10 +485,10 @@ async function googleMap(box, key){
   const setPath = (l, p) => { if ('path' in l) l.path = p; else l.coordinates = p; };
   const mark = o => { if (!lib.Marker3DElement) return null; const m = new lib.Marker3DElement(o); map.append(m); bits.push(m); return m; };
   return {
-    label: 'google',
+    label: 'google', fov: () => 35, look(){},
     setRoute(r){
       route = r; bits.forEach(b => b.remove()); bits = [];
-      const v = view(r.overview(box.clientWidth / (box.clientHeight || 1)));
+      const v = view(r.overview(box.clientWidth / (box.clientHeight || 1), 35));
       if (!map){
         map = new lib.Map3DElement({ mode: 'SATELLITE', defaultUIHidden: true, gestureHandling: 'GREEDY', ...v });
         map.addEventListener('gmp-error', () => window.dispatchEvent(new CustomEvent('gfail', { detail: "Google couldn't draw the 3D map here. The free satellite map still works." })));
@@ -487,7 +525,8 @@ function repace(){
   const a = aimOf(R), t = a === 'mine' ? +store.get('mine.' + R.name) || 0 : a === 'winner' ? R.race.legs.reduce((x, y) => x + y, 0) : R.race.record;
   R.setPace(t); $('tl').textContent = !t ? 'clock' : a === 'mine' ? 'my target' : a === 'winner' ? 'winner' : 'record pace'; need = true;
 }
-const target = () => over ? R.overview($('stage').clientWidth / ($('stage').clientHeight || 1)) : R.camera(view, s);
+const shape = () => $('stage').clientWidth / ($('stage').clientHeight || 1);
+const target = () => over ? R.overview(shape(), eng ? eng.fov() : 37) : R.camera(view, s);
 function cut(ms = 1400){ blend = cur ? { a: cur, t: 0, ms } : null; need = true; }
 function frame(t){
   const dt = Math.min(.1, (t - last) / 1000 || 0); last = t;
@@ -598,7 +637,7 @@ cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); scrub(e); };
 cv.onpointermove = e => { if (cv.hasPointerCapture(e.pointerId)) scrub(e); };
 cv.onkeydown = e => { const k = { ArrowLeft: -250, ArrowRight: 250, PageDown: -2000, PageUp: 2000, Home: -1e9, End: 1e9 }[e.key]; if (k){ e.preventDefault(); seek(s + k); } };
 $('map').addEventListener('pointerdown', () => { if (playing) pause(); blend = null; }, true);   /* touch the map to look around */
-addEventListener('keydown', e => { if ($('dlg').open || $('sp').open) return; if (e.key === 'Escape' && full) setFull(false); if (e.key === 'f' && !e.metaKey && !e.ctrlKey && !e.target.closest('input')) setFull(!full); });
+addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if (e.key === 'Escape' && full) setFull(false); if (e.key === 'f' && !e.metaKey && !e.ctrlKey && !e.target.closest('input')) setFull(!full); });
 addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('button,input,dialog')){ e.preventDefault(); $('play').click(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 const sizer = new ResizeObserver(() => { drawProfile(); if (over) need = true; }); sizer.observe(cv); sizer.observe($('stage'));
@@ -628,6 +667,10 @@ $('mine').onsubmit = e => {
 };
 
 /* ---------- choosing the map ---------- */
+const lookNow = () => LOOKS[store.get('look')] ? store.get('look') : 'Clear sky';
+const drawLooks = () => { const k = Object.keys(LOOKS); seg('looks', k, k.indexOf(lookNow()), i => { store.set('look', k[i]); eng?.look(k[i]); need = true; drawLooks(); $('mo').close(); }); };
+$('lay').onclick = () => { drawLooks(); $('mo').showModal(); };
+$('mox').onclick = () => $('mo').close();
 let busy = false;
 async function start(kind){
   if (busy) return; busy = true;
@@ -636,8 +679,8 @@ async function start(kind){
   const box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0'; $('map').replaceChildren(box);
   say(kind === 'google' ? 'Loading Google 3D' : 'Loading the map', 0);
   try {
-    const m = kind === 'google' ? await googleMap(box, store.get('key')) : await freeMap(box);
-    m.setRoute(R); eng = m; store.set('map', kind); $('src').textContent = kind === 'google' ? 'Use free map' : 'Use Google 3D'; $('kopen').hidden = !store.get('key'); need = true; if ($('msg').textContent !== BLOCKED) say('');
+    const m = kind === 'google' ? await googleMap(box, store.get('key')) : await freeMap(box, lookNow());
+    m.setRoute(R); eng = m; store.set('map', kind); $('src').textContent = kind === 'google' ? 'Use free map' : 'Use Google 3D'; $('kopen').hidden = !store.get('key'); $('lookbox').hidden = kind === 'google'; need = true; if ($('msg').textContent !== BLOCKED) say('');
   } catch (e){
     busy = false; say(e.message, 0);
     if (kind === 'google'){ store.set('map', 'free'); const m = e.message; await start('free'); say(m, 15000); }
@@ -647,8 +690,8 @@ async function start(kind){
 }
 addEventListener('gfail', async e => { if (eng?.label === 'google'){ store.set('map', 'free'); await start('free'); say(e.detail, 15000); } });
 $('here').textContent = location.origin === 'null' || location.protocol === 'file:' ? 'your site address' : location.origin + '/*';
-$('src').onclick = () => { if (eng?.label === 'google') start('free'); else if (store.get('key')) start('google'); else $('dlg').showModal(); };
-$('kopen').onclick = () => $('dlg').showModal();
+$('src').onclick = () => { $('mo').close(); if (eng?.label === 'google') start('free'); else if (store.get('key')) start('google'); else $('dlg').showModal(); };
+$('kopen').onclick = () => { $('mo').close(); $('dlg').showModal(); };
 $('kno').onclick = () => $('dlg').close();
 $('kdel').onclick = () => { store.set('key', null); store.set('map', 'free'); $('key').value = ''; $('kopen').hidden = true; $('dlg').close(); say('Key removed from this browser.'); if (eng?.label === 'google') start('free'); };
 $('kf').onsubmit = e => {
